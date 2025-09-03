@@ -50,10 +50,10 @@ export function LiveSportsData() {
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-            Live Sports Data & Social Feed
+            The Real-Time Stuff
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Real-time data from ESPN and trending conversations from X
+            Fresh data from ESPN and what people are actually saying on Twitter
           </p>
         </div>
 

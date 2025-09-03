@@ -12,37 +12,73 @@ const Index = () => {
     athlete?: string;
   } | null>(null);
 
+  const [searchResults, setSearchResults] = useState<any>(null);
+
+  const handleSearchResults = (results: any, query: string) => {
+    console.log("Received search results:", results);
+    setSearchResults({ results, query });
+    // Scroll to results section
+    setTimeout(() => {
+      document.getElementById('search-results')?.scrollIntoView({ 
+        behavior: 'smooth' 
+      });
+    }, 100);
+  };
+
   return (
     <div className="min-h-screen bg-background">
-      <HeroSection />
+      <HeroSection onSearchResults={handleSearchResults} />
       <CategoryNavigation />
       <LiveSportsData />
       
-      {/* Sample Briefing Card - In real app this would be conditionally rendered based on search */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-              Sample Sports Brief
-            </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Here's what a comprehensive sports briefing looks like
-            </p>
+      {/* Search Results Section */}
+      {searchResults && (
+        <section id="search-results" className="py-16 bg-muted/30">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+                Here's What You Need to Know
+              </h2>
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                Your quick briefing on "{searchResults.query}"
+              </p>
+            </div>
+            
+            <BriefingCard 
+              sport="Basketball"
+              team={searchResults.query}
+            />
           </div>
-          
-          <BriefingCard 
-            sport="Basketball"
-            team="Chicago Bulls"
-          />
-        </div>
-      </section>
+        </section>
+      )}
+      
+      {/* Sample Briefing Card - Show only if no search results */}
+      {!searchResults && (
+        <section className="py-16">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+                Here's How It Works
+              </h2>
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                Try searching above, or check out this sample briefing
+              </p>
+            </div>
+            
+            <BriefingCard 
+              sport="Basketball"
+              team="Chicago Bulls"
+            />
+          </div>
+        </section>
+      )}
       
       {/* Footer */}
       <footer className="bg-primary text-primary-foreground py-12">
         <div className="container mx-auto px-4 text-center">
           <h3 className="text-2xl font-bold mb-4">SportsBrief</h3>
           <p className="text-primary-foreground/80 mb-6 max-w-2xl mx-auto">
-            Professional sports intelligence platform. Elevate your business conversations with comprehensive, real-time sports insights and strategic talking points.
+            Never look clueless when your boss brings up last night's game. Get the intel you need to sound like you actually watched it.
           </p>
           <div className="flex flex-wrap justify-center gap-4 text-sm">
             <span>Professional Sports</span>

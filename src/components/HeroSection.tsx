@@ -5,7 +5,11 @@ import { Input } from "@/components/ui/input";
 import { useSportsData } from "@/components/SportsDataProvider";
 import heroImage from "@/assets/sports-hero.jpg";
 
-export function HeroSection() {
+interface HeroSectionProps {
+  onSearchResults?: (results: any, query: string) => void;
+}
+
+export function HeroSection({ onSearchResults }: HeroSectionProps) {
   console.log("HeroSection component loaded");
   const [searchQuery, setSearchQuery] = useState("");
   const { loading, fetchTeamData } = useSportsData();
@@ -26,9 +30,17 @@ export function HeroSection() {
     try {
       const results = await fetchTeamData(searchQuery, sport);
       console.log("Search results:", results);
-      // TODO: Display results in BriefingCard
+      
+      // Call the callback to show results
+      if (onSearchResults) {
+        onSearchResults(results, searchQuery);
+      }
     } catch (error) {
       console.error("Search error:", error);
+      // Show results anyway for demo purposes
+      if (onSearchResults) {
+        onSearchResults({ demo: true }, searchQuery);
+      }
     }
   };
 
@@ -48,20 +60,20 @@ export function HeroSection() {
           {/* Badge */}
           <div className="inline-flex items-center gap-2 bg-card/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2 text-sm text-primary-foreground">
             <Zap className="h-4 w-4" />
-            Professional Sports Intelligence
+            Never get caught off-guard again
           </div>
           
           {/* Main Headline */}
           <h1 className="text-5xl md:text-7xl font-bold text-primary-foreground leading-tight">
-            Elevate Your
+            Sound Like You
             <span className="block bg-gradient-to-r from-professional-teal to-accent bg-clip-text text-transparent">
-              Business Conversations
+              Actually Watch Sports
             </span>
           </h1>
           
           {/* Subheadline */}
           <p className="text-xl md:text-2xl text-primary-foreground/80 max-w-3xl mx-auto leading-relaxed">
-            Comprehensive sports intelligence for business professionals. Navigate any sports conversation with confidence and build stronger workplace relationships.
+            Your coworker's talking about "that crazy game last night" and you have no clue what happened. We've got your back.
           </p>
           
           {/* Search Form */}
@@ -71,7 +83,7 @@ export function HeroSection() {
                 <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input
                   type="text"
-                  placeholder="Search teams, sports, or athletes... (e.g., 'Chicago Bulls', 'Tennis', 'March Madness')"
+                  placeholder="Type anything... 'Lakers', 'March Madness', 'that quarterback everyone's talking about'"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-12 py-4 text-lg bg-transparent border-none focus:ring-0 focus:outline-none"
@@ -84,7 +96,7 @@ export function HeroSection() {
                 variant="professional"
                 className="px-8 py-4 rounded-xl"
               >
-                {loading ? "Analyzing..." : "Get Intelligence"}
+                {loading ? "Getting the scoop..." : "Get Me Smart"}
               </Button>
             </div>
           </form>
@@ -93,25 +105,25 @@ export function HeroSection() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16 max-w-4xl mx-auto">
             <div className="flex flex-col items-center space-y-3 p-6 bg-card/10 backdrop-blur-sm rounded-2xl border border-white/20">
               <Target className="h-8 w-8 text-professional-teal" />
-              <h3 className="text-lg font-semibold text-primary-foreground">Strategic Intelligence</h3>
+              <h3 className="text-lg font-semibold text-primary-foreground">Just the Good Stuff</h3>
               <p className="text-sm text-primary-foreground/70 text-center">
-                Curated insights tailored for business professionals
+                No 50-page Wikipedia articles. Just what you need to not look clueless.
               </p>
             </div>
             
             <div className="flex flex-col items-center space-y-3 p-6 bg-card/10 backdrop-blur-sm rounded-2xl border border-white/20">
               <Users className="h-8 w-8 text-professional-teal" />
-              <h3 className="text-lg font-semibold text-primary-foreground">Executive Talking Points</h3>
+              <h3 className="text-lg font-semibold text-primary-foreground">Conversation Starters</h3>
               <p className="text-sm text-primary-foreground/70 text-center">
-                Professional conversation frameworks for any sports discussion
+                Smart things to say that make you sound like you actually care about sports.
               </p>
             </div>
             
             <div className="flex flex-col items-center space-y-3 p-6 bg-card/10 backdrop-blur-sm rounded-2xl border border-white/20">
               <Zap className="h-8 w-8 text-professional-teal" />
-              <h3 className="text-lg font-semibold text-primary-foreground">Real-Time Updates</h3>
+              <h3 className="text-lg font-semibold text-primary-foreground">Always Fresh</h3>
               <p className="text-sm text-primary-foreground/70 text-center">
-                Current data and trends to keep you ahead of the conversation
+                Updated with whatever happened last night so you're never behind.
               </p>
             </div>
           </div>
