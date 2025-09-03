@@ -18,8 +18,8 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        sports: "bg-sports-orange text-sports-orange-foreground hover:bg-sports-orange/90 font-semibold transition-sports",
-        hero: "bg-white/10 text-white border border-white/20 hover:bg-white/20 backdrop-blur-sm",
+        professional: "bg-professional-teal text-professional-teal-foreground hover:bg-professional-teal/90 font-semibold transition-professional",
+        executive: "bg-white/10 text-white border border-white/20 hover:bg-white/20 backdrop-blur-sm font-medium",
       },
       size: {
         default: "h-10 px-4 py-2",

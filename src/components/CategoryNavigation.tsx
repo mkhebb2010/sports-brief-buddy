@@ -25,7 +25,7 @@ const categories = [
     icon: GraduationCap,
     description: "NCAA Football & Basketball",
     leagues: ["College Football", "March Madness", "College Basketball"],
-    color: "bg-field-green"
+    color: "bg-business-slate"
   },
   {
     id: "individual",
@@ -33,7 +33,7 @@ const categories = [
     icon: User,
     description: "Tennis, Golf, NASCAR, F1",
     leagues: ["Tennis", "Golf", "NASCAR", "Formula 1", "Boxing", "MMA"],
-    color: "bg-sports-orange"
+    color: "bg-professional-teal"
   },
   {
     id: "olympic",
@@ -41,7 +41,7 @@ const categories = [
     icon: Medal,
     description: "Swimming, Track, Gymnastics",
     leagues: ["Swimming", "Track & Field", "Gymnastics", "Figure Skating"],
-    color: "bg-warning"
+    color: "bg-executive-gray"
   },
   {
     id: "international",
@@ -57,7 +57,7 @@ const categories = [
     icon: TrendingUp,
     description: "What's hot right now",
     leagues: ["Breaking News", "Trade Rumors", "Playoffs"],
-    color: "bg-destructive"
+    color: "bg-primary"
   }
 ];
 

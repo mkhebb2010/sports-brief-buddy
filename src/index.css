@@ -2,70 +2,70 @@
 @tailwind components;
 @tailwind utilities;
 
-/* SportsBrief Design System - Professional Sports Aesthetics */
+/* SportsBrief Design System - Professional Business Aesthetics */
 
 @layer base {
   :root {
-    /* Core Brand Colors */
+    /* Core Professional Colors */
     --background: 0 0% 100%;
-    --foreground: 210 17% 8%;
+    --foreground: 215 25% 15%;
     
-    /* Sports Brand Primary - Deep Navy */
-    --primary: 210 100% 12%;
+    /* Professional Primary - Deep Charcoal Blue */
+    --primary: 215 30% 18%;
     --primary-foreground: 0 0% 98%;
-    --primary-glow: 210 100% 20%;
+    --primary-glow: 215 25% 25%;
     
-    /* Sports Accent - Energetic Orange */
-    --sports-orange: 15 100% 60%;
-    --sports-orange-foreground: 0 0% 98%;
+    /* Professional Accent - Sophisticated Teal */
+    --accent-professional: 185 60% 45%;
+    --accent-professional-foreground: 0 0% 98%;
     
-    /* Field Colors */
-    --field-green: 120 60% 25%;
-    --field-green-light: 120 40% 35%;
+    /* Business Neutrals */
+    --business-slate: 215 15% 35%;
+    --business-slate-light: 215 20% 85%;
     
-    /* Stadium Colors */
-    --stadium-gray: 210 10% 50%;
-    --stadium-gray-light: 210 15% 85%;
+    /* Executive Colors */
+    --executive-gray: 215 10% 55%;
+    --executive-gray-light: 215 15% 92%;
     
-    /* Card System */
+    /* Professional Card System */
     --card: 0 0% 100%;
-    --card-foreground: 210 17% 8%;
-    --card-hover: 210 40% 98%;
+    --card-foreground: 215 25% 15%;
+    --card-hover: 215 40% 98%;
     
-    /* Interactive Elements */
-    --secondary: 210 15% 95%;
-    --secondary-foreground: 210 100% 12%;
+    /* Business Interactive Elements */
+    --secondary: 215 20% 95%;
+    --secondary-foreground: 215 30% 18%;
     
-    --muted: 210 15% 96%;
-    --muted-foreground: 210 10% 45%;
+    --muted: 215 15% 96%;
+    --muted-foreground: 215 15% 50%;
     
-    --accent: 15 100% 60%;
+    --accent: 185 60% 45%;
     --accent-foreground: 0 0% 98%;
     
-    /* Status Colors */
-    --success: 120 100% 25%;
+    /* Professional Status Colors */
+    --success: 145 50% 35%;
     --success-foreground: 0 0% 98%;
     
-    --warning: 45 100% 50%;
+    --warning: 35 80% 50%;
     --warning-foreground: 0 0% 98%;
     
-    --destructive: 0 84% 60%;
+    --destructive: 0 65% 50%;
     --destructive-foreground: 0 0% 98%;
     
-    /* Borders & Inputs */
-    --border: 210 20% 90%;
-    --input: 210 20% 95%;
-    --ring: 210 100% 12%;
+    /* Professional Borders & Inputs */
+    --border: 215 15% 85%;
+    --input: 215 20% 96%;
+    --ring: 215 30% 18%;
     
-    /* Gradients */
+    /* Professional Gradients */
     --gradient-hero: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
-    --gradient-field: linear-gradient(180deg, hsl(var(--field-green)), hsl(var(--field-green-light)));
-    --gradient-stadium: linear-gradient(135deg, hsl(var(--stadium-gray)), hsl(var(--stadium-gray-light)));
+    --gradient-business: linear-gradient(180deg, hsl(var(--business-slate)), hsl(var(--business-slate-light)));
+    --gradient-executive: linear-gradient(135deg, hsl(var(--executive-gray)), hsl(var(--executive-gray-light)));
     
-    /* Shadows */
-    --shadow-sports: 0 10px 30px -10px hsl(var(--primary) / 0.3);
-    --shadow-card: 0 4px 20px -4px hsl(var(--stadium-gray) / 0.15);
-    --shadow-glow: 0 0 40px hsl(var(--sports-orange) / 0.4);
+    /* Executive Shadows */
+    --shadow-professional: 0 8px 25px -8px hsl(var(--primary) / 0.15);
+    --shadow-card: 0 2px 15px -3px hsl(var(--executive-gray) / 0.08);
+    --shadow-focus: 0 0 20px hsl(var(--accent-professional) / 0.15);
     
     /* Animations */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -75,34 +75,34 @@
   }
 
   .dark {
-    --background: 210 100% 4%;
-    --foreground: 210 40% 98%;
+    --background: 215 30% 8%;
+    --foreground: 215 20% 95%;
     
-    --primary: 210 100% 20%;
-    --primary-foreground: 210 100% 4%;
-    --primary-glow: 210 100% 35%;
+    --primary: 215 25% 25%;
+    --primary-foreground: 215 30% 8%;
+    --primary-glow: 215 30% 40%;
     
-    --card: 210 100% 6%;
-    --card-foreground: 210 40% 98%;
-    --card-hover: 210 100% 8%;
+    --card: 215 25% 12%;
+    --card-foreground: 215 20% 95%;
+    --card-hover: 215 25% 15%;
     
-    --secondary: 210 50% 10%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 215 20% 18%;
+    --secondary-foreground: 215 20% 95%;
     
-    --muted: 210 50% 8%;
-    --muted-foreground: 210 20% 65%;
+    --muted: 215 20% 15%;
+    --muted-foreground: 215 15% 65%;
     
-    --border: 210 50% 15%;
-    --input: 210 50% 15%;
-    --ring: 210 100% 35%;
+    --border: 215 20% 20%;
+    --input: 215 20% 18%;
+    --ring: 215 30% 40%;
     
-    /* Dark mode gradients */
+    /* Professional dark gradients */
     --gradient-hero: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
-    --gradient-field: linear-gradient(180deg, hsl(120 60% 15%), hsl(120 40% 25%));
+    --gradient-business: linear-gradient(180deg, hsl(215 20% 15%), hsl(215 20% 25%));
     
-    /* Dark mode shadows */
-    --shadow-sports: 0 10px 30px -10px hsl(var(--primary) / 0.4);
-    --shadow-card: 0 4px 20px -4px hsl(0 0% 0% / 0.3);
+    /* Professional dark shadows */
+    --shadow-professional: 0 8px 25px -8px hsl(var(--primary) / 0.3);
+    --shadow-card: 0 2px 15px -3px hsl(0 0% 0% / 0.2);
   }
 }
 
@@ -117,29 +117,33 @@
   }
 }
 
-/* Sports-specific utility classes */
+/* Professional utility classes */
 @layer utilities {
   .hero-gradient {
     background: var(--gradient-hero);
   }
   
-  .field-gradient {
-    background: var(--gradient-field);
+  .business-gradient {
+    background: var(--gradient-business);
   }
   
-  .sports-shadow {
-    box-shadow: var(--shadow-sports);
+  .executive-gradient {
+    background: var(--gradient-executive);
+  }
+  
+  .professional-shadow {
+    box-shadow: var(--shadow-professional);
   }
   
   .card-shadow {
     box-shadow: var(--shadow-card);
   }
   
-  .glow-shadow {
-    box-shadow: var(--shadow-glow);
+  .focus-shadow {
+    box-shadow: var(--shadow-focus);
   }
   
-  .transition-sports {
+  .transition-professional {
     transition: var(--transition-smooth);
   }
   

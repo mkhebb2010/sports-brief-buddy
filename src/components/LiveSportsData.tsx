@@ -63,7 +63,7 @@ export function LiveSportsData() {
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Trophy className="h-5 w-5 text-sports-orange" />
+                  <Trophy className="h-5 w-5 text-professional-teal" />
                   ESPN Sports Data
                 </div>
                 <div className="flex items-center gap-2">

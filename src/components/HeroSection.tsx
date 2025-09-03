@@ -47,20 +47,20 @@ export function HeroSection() {
           {/* Badge */}
           <div className="inline-flex items-center gap-2 bg-card/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2 text-sm text-primary-foreground">
             <Zap className="h-4 w-4" />
-            Never get caught off-guard again
+            Professional Sports Intelligence
           </div>
           
           {/* Main Headline */}
           <h1 className="text-5xl md:text-7xl font-bold text-primary-foreground leading-tight">
-            Master Every
-            <span className="block bg-gradient-to-r from-sports-orange to-accent bg-clip-text text-transparent">
-              Sports Conversation
+            Elevate Your
+            <span className="block bg-gradient-to-r from-professional-teal to-accent bg-clip-text text-transparent">
+              Business Conversations
             </span>
           </h1>
           
           {/* Subheadline */}
           <p className="text-xl md:text-2xl text-primary-foreground/80 max-w-3xl mx-auto leading-relaxed">
-            Get instant briefings on any sport, team, or athlete. Build confidence in workplace conversations with colleagues, bosses, and clients.
+            Comprehensive sports intelligence for business professionals. Navigate any sports conversation with confidence and build stronger workplace relationships.
           </p>
           
           {/* Search Form */}
@@ -80,9 +80,10 @@ export function HeroSection() {
                 type="submit" 
                 size="lg" 
                 disabled={loading}
-                className="px-8 py-4 bg-sports-orange hover:bg-sports-orange/90 text-sports-orange-foreground font-semibold rounded-xl transition-sports"
+                variant="professional"
+                className="px-8 py-4 rounded-xl"
               >
-                {loading ? "Searching..." : "Get Brief"}
+                {loading ? "Analyzing..." : "Get Intelligence"}
               </Button>
             </div>
           </form>
@@ -90,26 +91,26 @@ export function HeroSection() {
           {/* Features Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16 max-w-4xl mx-auto">
             <div className="flex flex-col items-center space-y-3 p-6 bg-card/10 backdrop-blur-sm rounded-2xl border border-white/20">
-              <Target className="h-8 w-8 text-sports-orange" />
-              <h3 className="text-lg font-semibold text-primary-foreground">Smart Briefings</h3>
+              <Target className="h-8 w-8 text-professional-teal" />
+              <h3 className="text-lg font-semibold text-primary-foreground">Strategic Intelligence</h3>
               <p className="text-sm text-primary-foreground/70 text-center">
-                Get exactly what you need to know - no overwhelming details
+                Curated insights tailored for business professionals
               </p>
             </div>
             
             <div className="flex flex-col items-center space-y-3 p-6 bg-card/10 backdrop-blur-sm rounded-2xl border border-white/20">
-              <Users className="h-8 w-8 text-sports-orange" />
-              <h3 className="text-lg font-semibold text-primary-foreground">Conversation Starters</h3>
+              <Users className="h-8 w-8 text-professional-teal" />
+              <h3 className="text-lg font-semibold text-primary-foreground">Executive Talking Points</h3>
               <p className="text-sm text-primary-foreground/70 text-center">
-                Talking points that make you sound knowledgeable and engaged
+                Professional conversation frameworks for any sports discussion
               </p>
             </div>
             
             <div className="flex flex-col items-center space-y-3 p-6 bg-card/10 backdrop-blur-sm rounded-2xl border border-white/20">
-              <Zap className="h-8 w-8 text-sports-orange" />
-              <h3 className="text-lg font-semibold text-primary-foreground">Always Current</h3>
+              <Zap className="h-8 w-8 text-professional-teal" />
+              <h3 className="text-lg font-semibold text-primary-foreground">Real-Time Updates</h3>
               <p className="text-sm text-primary-foreground/70 text-center">
-                Latest stats, news, and storylines to keep you in the loop
+                Current data and trends to keep you ahead of the conversation
               </p>
             </div>
           </div>

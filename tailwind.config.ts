@@ -50,17 +50,17 @@ export default {
 					foreground: 'hsl(var(--card-foreground))',
 					hover: 'hsl(var(--card-hover))'
 				},
-				sports: {
-					orange: 'hsl(var(--sports-orange))',
-					'orange-foreground': 'hsl(var(--sports-orange-foreground))'
+				professional: {
+					teal: 'hsl(var(--accent-professional))',
+					'teal-foreground': 'hsl(var(--accent-professional-foreground))'
 				},
-				field: {
-					green: 'hsl(var(--field-green))',
-					'green-light': 'hsl(var(--field-green-light))'
+				business: {
+					slate: 'hsl(var(--business-slate))',
+					'slate-light': 'hsl(var(--business-slate-light))'
 				},
-				stadium: {
-					gray: 'hsl(var(--stadium-gray))',
-					'gray-light': 'hsl(var(--stadium-gray-light))'
+				executive: {
+					gray: 'hsl(var(--executive-gray))',
+					'gray-light': 'hsl(var(--executive-gray-light))'
 				},
 				success: {
 					DEFAULT: 'hsl(var(--success))',

@@ -41,7 +41,7 @@ const Index = () => {
         <div className="container mx-auto px-4 text-center">
           <h3 className="text-2xl font-bold mb-4">SportsBrief</h3>
           <p className="text-primary-foreground/80 mb-6 max-w-2xl mx-auto">
-            Never get caught off-guard in sports conversations again. Get instant, intelligent briefings on any sport, team, or athlete.
+            Professional sports intelligence platform. Elevate your business conversations with comprehensive, real-time sports insights and strategic talking points.
           </p>
           <div className="flex flex-wrap justify-center gap-4 text-sm">
             <span>Professional Sports</span>

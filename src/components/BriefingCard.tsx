@@ -125,7 +125,7 @@ export function BriefingCard({ sport, team, athlete }: BriefingCardProps) {
             <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold flex items-center gap-2">
-                  <Trophy className="h-5 w-5 text-sports-orange" />
+                  <Trophy className="h-5 w-5 text-professional-teal" />
                   Quick Facts
                 </h3>
                 <div className="space-y-2 text-sm">
@@ -146,13 +146,13 @@ export function BriefingCard({ sport, team, athlete }: BriefingCardProps) {
               
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold flex items-center gap-2">
-                  <Target className="h-5 w-5 text-sports-orange" />
+                  <Target className="h-5 w-5 text-professional-teal" />
                   Key Rules
                 </h3>
                 <ul className="space-y-2 text-sm">
                   {briefingData.basics.keyRules.map((rule, index) => (
                     <li key={index} className="flex items-start gap-2">
-                      <div className="w-1.5 h-1.5 bg-sports-orange rounded-full mt-2 flex-shrink-0" />
+                      <div className="w-1.5 h-1.5 bg-professional-teal rounded-full mt-2 flex-shrink-0" />
                       {rule}
                     </li>
                   ))}
