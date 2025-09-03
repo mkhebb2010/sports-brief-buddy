@@ -19,15 +19,24 @@ export function HeroSection({ onSearchResults }: HeroSectionProps) {
     e.preventDefault();
     if (!searchQuery.trim()) return;
     
+    console.log("🔍 Searching for:", searchQuery);
+    
     // Use robust team matching to determine sport
-    const sport = TeamMatcher.getSportFromQuery(searchQuery);
     const teamInfo = TeamMatcher.findTeam(searchQuery);
+    const sport = TeamMatcher.getSportFromQuery(searchQuery);
+    
+    console.log("🏆 Found team:", teamInfo);
+    console.log("⚽ Detected sport:", sport);
+    
+    if (teamInfo) {
+      console.log(`✅ CORRECT MAPPING: ${teamInfo.fullName} → ${teamInfo.sport}/${teamInfo.league}`);
+    } else {
+      console.log("❌ NO TEAM FOUND - using fallback sport:", sport);
+    }
     
     try {
       const results = await fetchTeamData(searchQuery, sport);
-      console.log("Search results:", results);
-      console.log("Detected team info:", teamInfo);
-      console.log("Detected sport:", sport);
+      console.log("📊 API results:", results);
       
       // Call the callback to show results with team info
       if (onSearchResults) {

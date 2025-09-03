@@ -147,6 +147,45 @@ export const teamsDatabase: TeamInfo[] = [
     logo: "🏀",
     colors: ["#98002E", "#F9A01B"]
   },
+  {
+    id: "nba-dal",
+    name: "Mavericks",
+    city: "Dallas",
+    fullName: "Dallas Mavericks",
+    sport: "basketball",
+    league: "NBA",
+    conference: "Western",
+    division: "Southwest",
+    aliases: ["Dallas Mavericks", "Mavericks", "Mavs", "Dallas Mavs"],
+    logo: "🏀",
+    colors: ["#00538C", "#002B5E"]
+  },
+  {
+    id: "nba-sas",
+    name: "Spurs",
+    city: "San Antonio",
+    fullName: "San Antonio Spurs",
+    sport: "basketball",
+    league: "NBA",
+    conference: "Western",
+    division: "Southwest",
+    aliases: ["San Antonio Spurs", "Spurs", "SA Spurs"],
+    logo: "🏀",
+    colors: ["#C4CED4", "#000000"]
+  },
+  {
+    id: "nba-hou",
+    name: "Rockets",
+    city: "Houston",
+    fullName: "Houston Rockets",
+    sport: "basketball",
+    league: "NBA",
+    conference: "Western",
+    division: "Southwest",
+    aliases: ["Houston Rockets", "Rockets"],
+    logo: "🏀",
+    colors: ["#CE1141", "#000000"]
+  },
 
   // NFL Teams - Complete roster
   {
