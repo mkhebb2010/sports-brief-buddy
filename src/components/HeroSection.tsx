@@ -2,15 +2,33 @@ import { useState } from "react";
 import { Search, Zap, Target, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useSportsData } from "@/components/SportsDataProvider";
 import heroImage from "@/assets/sports-hero.jpg";
 
 export function HeroSection() {
   const [searchQuery, setSearchQuery] = useState("");
+  const { loading, fetchTeamData } = useSportsData();
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: Implement search functionality
-    console.log("Searching for:", searchQuery);
+    if (!searchQuery.trim()) return;
+    
+    // Extract sport and team from search query
+    const query = searchQuery.toLowerCase();
+    let sport = "nfl"; // default
+    
+    if (query.includes("basketball") || query.includes("nba")) sport = "nba";
+    else if (query.includes("baseball") || query.includes("mlb")) sport = "mlb";
+    else if (query.includes("football") || query.includes("nfl")) sport = "nfl";
+    else if (query.includes("college")) sport = "college-football";
+    
+    try {
+      const results = await fetchTeamData(searchQuery, sport);
+      console.log("Search results:", results);
+      // TODO: Display results in BriefingCard
+    } catch (error) {
+      console.error("Search error:", error);
+    }
   };
 
   return (
@@ -61,9 +79,10 @@ export function HeroSection() {
               <Button 
                 type="submit" 
                 size="lg" 
+                disabled={loading}
                 className="px-8 py-4 bg-sports-orange hover:bg-sports-orange/90 text-sports-orange-foreground font-semibold rounded-xl transition-sports"
               >
-                Get Brief
+                {loading ? "Searching..." : "Get Brief"}
               </Button>
             </div>
           </form>

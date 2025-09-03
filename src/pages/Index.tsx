@@ -2,6 +2,7 @@ import { useState } from "react";
 import { HeroSection } from "@/components/HeroSection";
 import { CategoryNavigation } from "@/components/CategoryNavigation";
 import { BriefingCard } from "@/components/BriefingCard";
+import { LiveSportsData } from "@/components/LiveSportsData";
 
 const Index = () => {
   const [currentBriefing, setCurrentBriefing] = useState<{
@@ -14,6 +15,7 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <HeroSection />
       <CategoryNavigation />
+      <LiveSportsData />
       
       {/* Sample Briefing Card - In real app this would be conditionally rendered based on search */}
       <section className="py-16">
