@@ -20,28 +20,56 @@ interface BriefingCardProps {
   sport: string;
   team?: string;
   athlete?: string;
+  teamInfo?: any;
 }
 
-export function BriefingCard({ sport, team, athlete }: BriefingCardProps) {
+export function BriefingCard({ sport, team, athlete, teamInfo }: BriefingCardProps) {
   const [activeTab, setActiveTab] = useState("current");
 
-  // Mock data - in real app this would come from API
+  // Dynamic data based on team and sport
+  const getSportRules = (sportType: string) => {
+    switch (sportType) {
+      case "hockey":
+        return [
+          "Three 20-minute periods",
+          "6 players per team on ice",
+          "Offsides and icing rules"
+        ];
+      case "basketball": 
+        return [
+          "Four 12-minute quarters",
+          "24-second shot clock", 
+          "6 fouls and you're out"
+        ];
+      case "football":
+        return [
+          "Four 15-minute quarters",
+          "Four downs to advance 10 yards",
+          "Field goals worth 3 points"
+        ];
+      case "baseball":
+        return [
+          "Nine innings (or extra)",
+          "Three strikes = out", 
+          "Three outs per half-inning"
+        ];
+      default:
+        return ["Professional sport rules apply"];
+    }
+  };
+
   const briefingData = {
-    title: team || athlete || sport,
-    subtitle: team ? `${sport} • Professional` : sport,
-    logo: "🏀", // This would be actual team logo
-    colors: ["#1D4ED8", "#FF6B35"],
+    title: teamInfo?.fullName || team || athlete || sport,
+    subtitle: `${teamInfo?.league || sport.toUpperCase()} • Professional`,
+    logo: teamInfo?.logo || "⚽", 
+    colors: teamInfo?.colors || ["#1D4ED8", "#FF6B35"],
     
     basics: {
-      sport: sport,
-      league: "NBA",
-      founded: "1966",
-      stadium: "United Center",
-      keyRules: [
-        "Four 12-minute quarters",
-        "24-second shot clock",
-        "6 fouls and you're out"
-      ]
+      sport: teamInfo?.sport || sport,
+      league: teamInfo?.league || "Professional League",
+      founded: teamInfo?.sport === "hockey" ? "1926" : "1966", 
+      stadium: teamInfo?.sport === "hockey" ? "Hockey Arena" : "Home Stadium",
+      keyRules: getSportRules(teamInfo?.sport || sport)
     },
     
     current: {

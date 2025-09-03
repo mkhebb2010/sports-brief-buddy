@@ -3,10 +3,11 @@ import { Search, Zap, Target, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useSportsData } from "@/components/SportsDataProvider";
+import { TeamMatcher } from "@/data/teamsDatabase";
 import heroImage from "@/assets/sports-hero.jpg";
 
 interface HeroSectionProps {
-  onSearchResults?: (results: any, query: string) => void;
+  onSearchResults?: (results: any, query: string, teamInfo?: any) => void;
 }
 
 export function HeroSection({ onSearchResults }: HeroSectionProps) {
@@ -18,28 +19,25 @@ export function HeroSection({ onSearchResults }: HeroSectionProps) {
     e.preventDefault();
     if (!searchQuery.trim()) return;
     
-    // Extract sport and team from search query
-    const query = searchQuery.toLowerCase();
-    let sport = "nfl"; // default
-    
-    if (query.includes("basketball") || query.includes("nba")) sport = "nba";
-    else if (query.includes("baseball") || query.includes("mlb")) sport = "mlb";
-    else if (query.includes("football") || query.includes("nfl")) sport = "nfl";
-    else if (query.includes("college")) sport = "college-football";
+    // Use robust team matching to determine sport
+    const sport = TeamMatcher.getSportFromQuery(searchQuery);
+    const teamInfo = TeamMatcher.findTeam(searchQuery);
     
     try {
       const results = await fetchTeamData(searchQuery, sport);
       console.log("Search results:", results);
+      console.log("Detected team info:", teamInfo);
+      console.log("Detected sport:", sport);
       
-      // Call the callback to show results
+      // Call the callback to show results with team info
       if (onSearchResults) {
-        onSearchResults(results, searchQuery);
+        onSearchResults(results, searchQuery, teamInfo);
       }
     } catch (error) {
       console.error("Search error:", error);
       // Show results anyway for demo purposes
       if (onSearchResults) {
-        onSearchResults({ demo: true }, searchQuery);
+        onSearchResults({ demo: true }, searchQuery, teamInfo);
       }
     }
   };

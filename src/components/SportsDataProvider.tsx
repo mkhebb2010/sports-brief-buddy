@@ -6,6 +6,16 @@ const ESPN_BASE_URL = "https://site.api.espn.com/apis/site/v2/sports";
 
 // Sports API service
 export class SportsAPIService {
+  // Get NHL teams and standings
+  static async getNHLData() {
+    try {
+      const response = await fetch(`${ESPN_BASE_URL}/hockey/nhl/teams`);
+      return await response.json();
+    } catch (error) {
+      console.error("Error fetching NHL data:", error);
+      throw error;
+    }
+  }
   // Get NFL teams and standings
   static async getNFLData() {
     try {
@@ -66,6 +76,10 @@ export class SportsAPIService {
         case "baseball":
         case "mlb":
           endpoint = `${ESPN_BASE_URL}/baseball/mlb/teams`;
+          break;
+        case "hockey":
+        case "nhl":
+          endpoint = `${ESPN_BASE_URL}/hockey/nhl/teams`;
           break;
         default:
           endpoint = `${ESPN_BASE_URL}/football/nfl/teams`;
@@ -133,6 +147,10 @@ export function useSportsData() {
           break;
         case "mlb":
           data = await SportsAPIService.getMLBData();
+          break;
+        case "nhl":
+        case "hockey":
+          data = await SportsAPIService.getNHLData();
           break;
         case "college-football":
           data = await SportsAPIService.getCollegeFootballData();

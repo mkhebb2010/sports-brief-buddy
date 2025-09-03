@@ -26,6 +26,7 @@ export function LiveSportsData() {
     { id: "nfl", name: "NFL", icon: "🏈" },
     { id: "nba", name: "NBA", icon: "🏀" },
     { id: "mlb", name: "MLB", icon: "⚾" },
+    { id: "nhl", name: "NHL", icon: "🏒" },
     { id: "college-football", name: "College FB", icon: "🎓" },
   ];
 

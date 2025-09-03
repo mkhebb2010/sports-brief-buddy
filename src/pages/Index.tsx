@@ -13,10 +13,16 @@ const Index = () => {
   } | null>(null);
 
   const [searchResults, setSearchResults] = useState<any>(null);
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [teamInfo, setTeamInfo] = useState<any>(null);
 
-  const handleSearchResults = (results: any, query: string) => {
+  const handleSearchResults = (results: any, query: string, detectedTeamInfo?: any) => {
     console.log("Received search results:", results);
-    setSearchResults({ results, query });
+    console.log("Received team info:", detectedTeamInfo);
+    setSearchResults(results);
+    setSearchQuery(query);
+    setTeamInfo(detectedTeamInfo);
+    
     // Scroll to results section
     setTimeout(() => {
       document.getElementById('search-results')?.scrollIntoView({ 
@@ -40,13 +46,14 @@ const Index = () => {
                 Here's What You Need to Know
               </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Your quick briefing on "{searchResults.query}"
+                Your quick briefing on "{searchQuery}"
               </p>
             </div>
             
             <BriefingCard 
-              sport="Basketball"
-              team={searchResults.query}
+              sport={teamInfo?.sport || 'football'}
+              team={teamInfo?.fullName || searchQuery}
+              teamInfo={teamInfo}
             />
           </div>
         </section>
