@@ -5,6 +5,7 @@ import { BriefingCard } from "@/components/BriefingCard";
 import { LiveSportsData } from "@/components/LiveSportsData";
 
 const Index = () => {
+  console.log("Index page component loaded");
   const [currentBriefing, setCurrentBriefing] = useState<{
     sport: string;
     team?: string;

@@ -93,6 +93,7 @@ export class SportsAPIService {
 
 // Hook for managing sports data
 export function useSportsData() {
+  console.log("useSportsData hook initialized");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

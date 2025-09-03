@@ -6,6 +6,7 @@ import { useSportsData } from "@/components/SportsDataProvider";
 import heroImage from "@/assets/sports-hero.jpg";
 
 export function HeroSection() {
+  console.log("HeroSection component loaded");
   const [searchQuery, setSearchQuery] = useState("");
   const { loading, fetchTeamData } = useSportsData();
 
