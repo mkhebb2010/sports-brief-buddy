@@ -13,8 +13,15 @@ import {
   Star,
   Clock,
   Target,
-  AlertTriangle
+  AlertTriangle,
+  Crown,
+  MapPin,
+  Award
 } from "lucide-react";
+import { PlayerCard } from "./briefing/PlayerCard";
+import { RulesExplainer } from "./briefing/RulesExplainer";
+import { ResourceLinks } from "./briefing/ResourceLinks";
+import { getTeamSpecificData } from "@/data/teamSpecificData";
 
 interface BriefingCardProps {
   sport: string;
@@ -65,6 +72,9 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
   const teamName = espnTeam?.displayName || teamInfo?.fullName || team || athlete || sport;
   const teamLeague = teamInfo?.league || sport.toUpperCase();
   
+  // Get team-specific enhanced data
+  const teamSpecific = getTeamSpecificData(teamName);
+  
   const briefingData = {
     title: teamName,
     subtitle: `${teamLeague} • Professional`,
@@ -78,24 +88,43 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
       stadium: `${espnTeam?.location || teamInfo?.city || "Home"} ${teamInfo?.sport === "hockey" ? "Arena" : "Stadium"}`,
       keyRules: getSportRules(teamInfo?.sport || sport),
       abbreviation: espnTeam?.abbreviation,
-      location: espnTeam?.location || teamInfo?.city
+      location: espnTeam?.location || teamInfo?.city,
+      commissioner: teamSpecific?.commissioner || (sport === 'football' ? 'Roger Goodell' : sport === 'basketball' ? 'Adam Silver' : 'League Commissioner'),
+      owner: teamSpecific?.owner || 'Team Owner',
+      historicalFacts: teamSpecific?.historicalFacts || {
+        championships: { count: 0, years: [] },
+        playoffAppearances: 0,
+        divisionTitles: 0
+      },
+      legendaryPlayers: teamSpecific?.legendaryPlayers || [],
+      legendaryCoaches: teamSpecific?.legendaryCoaches || []
     },
     
     current: {
-      record: "Season in Progress",
+      record: espnTeam?.record?.displayValue || "Season in Progress",
       standing: `${teamInfo?.conference || "Conference"} ${teamInfo?.division ? `• ${teamInfo.division} Division` : ""}`,
       streak: "Live Stats",
-      nextGame: espnTeam?.links?.find((link: any) => link.rel.includes("schedule"))?.href ? "Check Schedule →" : "Schedule Available",
-      keyPlayers: [
-        { name: "Active Roster", position: "Players", stats: "Season Stats" },
-        { name: "Starting Lineup", position: "Core", stats: "Performance Data" }
+      nextGame: espnTeam?.nextEvent?.[0]?.name || "Schedule Available",
+      lastGame: espnTeam?.record ? `Last: ${espnTeam.record.summary}` : "Recent Game Info",
+      homeAway: espnTeam?.nextEvent?.[0]?.competitions?.[0]?.venue?.fullName ? "vs" : "@",
+      keyPlayers: teamSpecific?.currentRoster || [
+        { 
+          name: "Active Roster", 
+          position: "Players", 
+          number: "00",
+          stats: "Season Stats",
+          highlights: ["Check ESPN for latest"],
+          careerUpdates: ["Season in progress"]
+        }
       ],
       injuries: [],
-      espnLinks: espnTeam?.links || []
+      espnLinks: espnTeam?.links || [],
+      divisionRank: espnTeam?.standingSummary || "Check standings",
+      divisionRivals: teamSpecific?.divisionRivals || []
     },
     
     conversation: {
-      talkingPoints: [
+      talkingPoints: teamSpecific?.conversationStarters || [
         `Current ${teamName} season performance`,
         `Key players and standout performances`,
         `${teamLeague} standings and playoff outlook`
@@ -105,12 +134,12 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
         "Recent game highlights and analysis", 
         "Upcoming matchups and schedule"
       ],
-      smartQuestions: [
+      smartQuestions: teamSpecific?.smartQuestions || [
         `What's your take on ${teamName}'s season so far?`,
         `Who do you think is their most valuable player?`,
         `How do you see them performing in upcoming games?`
       ],
-      avoidTopics: [
+      avoidTopics: teamSpecific?.avoidTopics || [
         "Avoid controversial trade rumors without facts",
         "Don't speculate about injuries or personal issues"
       ]
@@ -176,23 +205,119 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
                     <span className="text-muted-foreground">Home:</span>
                     <span className="font-medium">{briefingData.basics.stadium}</span>
                   </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Commissioner:</span>
+                    <span className="font-medium">{briefingData.basics.commissioner}</span>
+                  </div>
                 </div>
               </div>
               
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold flex items-center gap-2">
-                  <Target className="h-5 w-5 text-professional-teal" />
-                  Key Rules
+                  <Crown className="h-5 w-5 text-professional-teal" />
+                  Team Details
                 </h3>
-                <ul className="space-y-2 text-sm">
-                  {briefingData.basics.keyRules.map((rule, index) => (
-                    <li key={index} className="flex items-start gap-2">
-                      <div className="w-1.5 h-1.5 bg-professional-teal rounded-full mt-2 flex-shrink-0" />
-                      {rule}
-                    </li>
-                  ))}
-                </ul>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Owner:</span>
+                    <span className="font-medium">{briefingData.basics.owner}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Location:</span>
+                    <span className="font-medium">{briefingData.basics.location}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Championships:</span>
+                    <Badge variant="secondary" className="font-bold">
+                      {briefingData.basics.historicalFacts.championships.count}
+                    </Badge>
+                  </div>
+                </div>
               </div>
+            </div>
+
+            {/* Historical Facts Section */}
+            {briefingData.basics.historicalFacts.championships.count > 0 && (
+              <Card className="bg-success/10 border-success/20">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <Award className="h-5 w-5 text-success" />
+                    Championship History
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-medium">Championship Years:</span>
+                    {briefingData.basics.historicalFacts.championships.years.map((year) => (
+                      <Badge key={year} variant="outline" className="text-xs border-success text-success">
+                        {year}
+                      </Badge>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <span className="text-muted-foreground">Playoff Appearances:</span>
+                      <span className="font-medium ml-2">{briefingData.basics.historicalFacts.playoffAppearances}</span>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Division Titles:</span>
+                      <span className="font-medium ml-2">{briefingData.basics.historicalFacts.divisionTitles}</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Legendary Players & Coaches */}
+            {briefingData.basics.legendaryPlayers.length > 0 && (
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-3">
+                  <h4 className="font-semibold flex items-center gap-2">
+                    <Users className="h-4 w-4 text-sports-orange" />
+                    Legendary Players
+                  </h4>
+                  <div className="space-y-2">
+                    {briefingData.basics.legendaryPlayers.slice(0, 5).map((player, idx) => (
+                      <div key={idx} className="flex items-center justify-between p-2 bg-muted/30 rounded">
+                        <div>
+                          <span className="font-medium text-sm">{player.name}</span>
+                          <p className="text-xs text-muted-foreground">{player.position}</p>
+                        </div>
+                        <span className="text-xs text-muted-foreground">{player.years}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                
+                {briefingData.basics.legendaryCoaches.length > 0 && (
+                  <div className="space-y-3">
+                    <h4 className="font-semibold flex items-center gap-2">
+                      <Target className="h-4 w-4 text-sports-orange" />
+                      Legendary Coaches
+                    </h4>
+                    <div className="space-y-2">
+                      {briefingData.basics.legendaryCoaches.map((coach, idx) => (
+                        <div key={idx} className="p-2 bg-muted/30 rounded">
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="font-medium text-sm">{coach.name}</span>
+                            <span className="text-xs text-muted-foreground">{coach.years}</span>
+                          </div>
+                          <p className="text-xs text-muted-foreground">{coach.achievements}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Enhanced Rules Explainer */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold flex items-center gap-2">
+                <Target className="h-5 w-5 text-professional-teal" />
+                How to Follow {briefingData.basics.sport.charAt(0).toUpperCase() + briefingData.basics.sport.slice(1)}
+              </h3>
+              <RulesExplainer sport={briefingData.basics.sport} />
             </div>
           </TabsContent>
 
@@ -205,59 +330,85 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
                 </h3>
                 <div className="space-y-3">
                   <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                    <span>Record</span>
+                    <span>Current Record</span>
                     <Badge variant="outline" className="font-bold">
                       {briefingData.current.record}
                     </Badge>
                   </div>
                   <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                    <span>Standing</span>
-                    <span className="text-sm font-medium">{briefingData.current.standing}</span>
+                    <span>Division Standing</span>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="h-auto p-0 text-sm font-medium hover:text-primary"
+                      onClick={() => window.open(`https://espn.com/${sport}/standings`, "_blank")}
+                    >
+                      {briefingData.current.divisionRank}
+                      <ExternalLink className="h-3 w-3 ml-1" />
+                    </Button>
                   </div>
-                  <div className="flex items-center justify-between p-3 bg-success/20 rounded-lg">
-                    <span>Current Streak</span>
-                    <Badge className="bg-success text-success-foreground">
-                      {briefingData.current.streak}
-                    </Badge>
+                  <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                    <span>Last Game</span>
+                    <span className="text-sm font-medium">{briefingData.current.lastGame}</span>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-primary/10 rounded-lg border border-primary/20">
+                    <span>Next Game</span>
+                    <span className="text-sm font-medium">{briefingData.current.nextGame}</span>
                   </div>
                 </div>
+                
+                {/* Division Rivals */}
+                {briefingData.current.divisionRivals.length > 0 && (
+                  <div className="space-y-2">
+                    <h4 className="font-semibold text-sm">Division Rivals</h4>
+                    <div className="flex gap-2 flex-wrap">
+                      {briefingData.current.divisionRivals.map((rival) => (
+                        <Badge key={rival} variant="outline" className="text-xs">
+                          {rival}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
               
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold flex items-center gap-2">
                   <Users className="h-5 w-5 text-sports-orange" />
-                  Key Players
+                  Key Players & Coaching
                 </h3>
                 <div className="space-y-2">
-                  {briefingData.current.keyPlayers.map((player, index) => (
-                    <div key={index} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                      <div>
-                        <div className="font-medium">{player.name}</div>
-                        <div className="text-xs text-muted-foreground">{player.position}</div>
-                      </div>
-                      <div className="text-sm font-medium">{player.stats}</div>
-                    </div>
+                  {briefingData.current.keyPlayers.slice(0, 3).map((player, index) => (
+                    <PlayerCard key={index} player={player} />
                   ))}
                 </div>
+                
+                {briefingData.current.keyPlayers.length > 3 && (
+                  <Button variant="outline" size="sm" className="w-full">
+                    View Full Roster ({briefingData.current.keyPlayers.length - 3} more)
+                  </Button>
+                )}
               </div>
             </div>
-            
-            <div className="flex items-center gap-2 p-4 bg-primary/10 rounded-lg border border-primary/20">
-              <Calendar className="h-5 w-5 text-primary" />
-              <span className="font-medium">Schedule:</span>
-              <span>{briefingData.current.nextGame}</span>
-            </div>
+
+            {/* Resources Section */}
+            <ResourceLinks teamName={briefingData.title} sport={briefingData.basics.sport} />
 
             {/* ESPN Links */}
             {briefingData.current.espnLinks.length > 0 && (
-              <div className="space-y-2">
-                <h4 className="font-semibold text-sm">ESPN Resources:</h4>
-                <div className="grid grid-cols-2 gap-2">
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <ExternalLink className="h-4 w-4 text-professional-teal" />
+                    Official ESPN Resources
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="grid grid-cols-2 gap-2">
                   {briefingData.current.espnLinks.slice(0, 4).map((link: any, index: number) => (
                     <Button
                       key={index}
                       size="sm"
-                      variant="outline"
+                      variant="ghost"
                       className="h-8 text-xs justify-start"
                       onClick={() => window.open(link.href, "_blank")}
                     >
@@ -265,8 +416,8 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
                       {link.shortText}
                     </Button>
                   ))}
-                </div>
-              </div>
+                </CardContent>
+              </Card>
             )}
           </TabsContent>
 
