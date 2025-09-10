@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { 
   Users, 
   Trophy, 
@@ -16,7 +17,14 @@ import {
   AlertTriangle,
   Crown,
   MapPin,
-  Award
+  Award,
+  ChevronDown,
+  ChevronUp,
+  Home,
+  Plane,
+  PlayCircle,
+  Shield,
+  Zap
 } from "lucide-react";
 import { PlayerCard } from "./briefing/PlayerCard";
 import { RulesExplainer } from "./briefing/RulesExplainer";
@@ -33,6 +41,8 @@ interface BriefingCardProps {
 
 export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: BriefingCardProps) {
   const [activeTab, setActiveTab] = useState("current");
+  const [positionsOpen, setPositionsOpen] = useState(false);
+  const [lastGameOpen, setLastGameOpen] = useState(false);
 
   // Dynamic data based on team and sport
   const getSportRules = (sportType: string) => {
@@ -97,16 +107,34 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
         divisionTitles: 0
       },
       legendaryPlayers: teamSpecific?.legendaryPlayers || [],
-      legendaryCoaches: teamSpecific?.legendaryCoaches || []
+      legendaryCoaches: teamSpecific?.legendaryCoaches || [],
+      positions: teamSpecific?.positions || {
+        offense: ['QB - Quarterback', 'RB - Running Back', 'WR - Wide Receiver'],
+        defense: ['LB - Linebacker', 'CB - Cornerback', 'S - Safety'],
+        specialTeams: ['K - Kicker', 'P - Punter']
+      }
     },
     
     current: {
-      record: espnTeam?.record?.displayValue || "Season in Progress",
+      record: teamSpecific?.currentRecord ? 
+        `${teamSpecific.currentRecord.wins}-${teamSpecific.currentRecord.losses}${teamSpecific.currentRecord.ties ? `-${teamSpecific.currentRecord.ties}` : ''}` :
+        espnTeam?.record?.displayValue || "Season in Progress",
       standing: `${teamInfo?.conference || "Conference"} ${teamInfo?.division ? `• ${teamInfo.division} Division` : ""}`,
-      streak: "Live Stats",
-      nextGame: espnTeam?.nextEvent?.[0]?.name || "Schedule Available",
-      lastGame: espnTeam?.record ? `Last: ${espnTeam.record.summary}` : "Recent Game Info",
-      homeAway: espnTeam?.nextEvent?.[0]?.competitions?.[0]?.venue?.fullName ? "vs" : "@",
+      divisionRank: teamSpecific?.currentRecord?.divisionRank || "TBD",
+      lastGame: teamSpecific?.currentRecord?.lastGame || {
+        opponent: "Recent Opponent",
+        score: "Check ESPN",
+        result: 'L' as const,
+        location: 'home' as const,
+        highlights: ["Game details available on ESPN"]
+      },
+      nextGame: teamSpecific?.currentRecord?.nextGame || {
+        opponent: "Next Opponent", 
+        date: "TBD",
+        location: 'home' as const,
+        concerns: ["Monitor team health"],
+        leverage: ["Home field advantage"]
+      },
       keyPlayers: teamSpecific?.currentRoster || [
         { 
           name: "Active Roster", 
@@ -119,7 +147,6 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
       ],
       injuries: [],
       espnLinks: espnTeam?.links || [],
-      divisionRank: espnTeam?.standingSummary || "Check standings",
       divisionRivals: teamSpecific?.divisionRivals || []
     },
     
@@ -319,6 +346,68 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
               </h3>
               <RulesExplainer sport={briefingData.basics.sport} />
             </div>
+
+            {/* Player Positions */}
+            {briefingData.basics.positions && (
+              <div className="space-y-4">
+                <Collapsible open={positionsOpen} onOpenChange={setPositionsOpen}>
+                  <CollapsibleTrigger asChild>
+                    <Button variant="outline" className="w-full justify-between">
+                      <span className="flex items-center gap-2">
+                        <Users className="h-4 w-4" />
+                        All Player Positions & Roles
+                      </span>
+                      {positionsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                    </Button>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="space-y-4 mt-4">
+                    <div className="grid md:grid-cols-3 gap-4">
+                      <div className="space-y-2">
+                        <h4 className="font-semibold text-sm flex items-center gap-2">
+                          <Zap className="h-4 w-4 text-sports-orange" />
+                          Offense
+                        </h4>
+                        <div className="space-y-1">
+                          {briefingData.basics.positions.offense.map((pos, idx) => (
+                            <Badge key={idx} variant="secondary" className="text-xs mr-1 mb-1 block w-full text-left">
+                              {pos}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <h4 className="font-semibold text-sm flex items-center gap-2">
+                          <Shield className="h-4 w-4 text-professional-teal" />
+                          Defense
+                        </h4>
+                        <div className="space-y-1">
+                          {briefingData.basics.positions.defense.map((pos, idx) => (
+                            <Badge key={idx} variant="outline" className="text-xs mr-1 mb-1 block w-full text-left">
+                              {pos}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <h4 className="font-semibold text-sm flex items-center gap-2">
+                          <Star className="h-4 w-4 text-warning" />
+                          Special Teams
+                        </h4>
+                        <div className="space-y-1">
+                          {briefingData.basics.positions.specialTeams.map((pos, idx) => (
+                            <Badge key={idx} variant="destructive" className="text-xs mr-1 mb-1 block w-full text-left opacity-80">
+                              {pos}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="current" className="mt-6 space-y-6">
@@ -329,31 +418,110 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
                   Season Performance
                 </h3>
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                  <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg cursor-pointer hover:bg-muted/70 transition-colors"
+                       onClick={() => window.open(`https://espn.com/${sport}/schedule`, "_blank")}>
                     <span>Current Record</span>
-                    <Badge variant="outline" className="font-bold">
-                      {briefingData.current.record}
-                    </Badge>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="font-bold">
+                        {briefingData.current.record}
+                      </Badge>
+                      <ExternalLink className="h-4 w-4 text-muted-foreground" />
+                    </div>
                   </div>
                   <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                    <span>Division Standing</span>
+                    <span>Division Rank</span>
                     <Button 
                       variant="ghost" 
                       size="sm" 
                       className="h-auto p-0 text-sm font-medium hover:text-primary"
                       onClick={() => window.open(`https://espn.com/${sport}/standings`, "_blank")}
                     >
-                      {briefingData.current.divisionRank}
+                      #{briefingData.current.divisionRank}
                       <ExternalLink className="h-3 w-3 ml-1" />
                     </Button>
                   </div>
-                  <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                    <span>Last Game</span>
-                    <span className="text-sm font-medium">{briefingData.current.lastGame}</span>
-                  </div>
-                  <div className="flex items-center justify-between p-3 bg-primary/10 rounded-lg border border-primary/20">
-                    <span>Next Game</span>
-                    <span className="text-sm font-medium">{briefingData.current.nextGame}</span>
+                  
+                  {/* Last Game Card */}
+                  <Collapsible open={lastGameOpen} onOpenChange={setLastGameOpen}>
+                    <CollapsibleTrigger asChild>
+                      <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg cursor-pointer hover:bg-muted/70 transition-colors">
+                        <span className="flex items-center gap-2">
+                          Last Game
+                          {briefingData.current.lastGame.location === 'home' ? 
+                            <Home className="h-4 w-4 text-professional-teal" /> : 
+                            <Plane className="h-4 w-4 text-sports-orange" />
+                          }
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <Badge variant={briefingData.current.lastGame.result === 'W' ? 'default' : 'destructive'} className="text-xs">
+                            {briefingData.current.lastGame.result} {briefingData.current.lastGame.score}
+                          </Badge>
+                          {lastGameOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                        </div>
+                      </div>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="mt-2 p-3 bg-muted/20 rounded-lg border border-muted">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium">vs {briefingData.current.lastGame.opponent}</span>
+                          <Badge variant="outline" className="text-xs">
+                            {briefingData.current.lastGame.location === 'home' ? 'Home' : 'Away'}
+                          </Badge>
+                        </div>
+                        <div className="space-y-1">
+                          <p className="text-xs font-medium text-professional-teal">Game Highlights:</p>
+                          {briefingData.current.lastGame.highlights.map((highlight, idx) => (
+                            <p key={idx} className="text-xs text-muted-foreground">• {highlight}</p>
+                          ))}
+                        </div>
+                      </div>
+                    </CollapsibleContent>
+                  </Collapsible>
+
+                  {/* Next Game Card */}
+                  <div className="p-3 bg-primary/10 rounded-lg border border-primary/20">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="flex items-center gap-2 font-medium">
+                        Next Game
+                        {briefingData.current.nextGame.location === 'home' ? 
+                          <Home className="h-4 w-4 text-professional-teal" /> : 
+                          <Plane className="h-4 w-4 text-sports-orange" />
+                        }
+                      </span>
+                      <Badge variant="secondary" className="text-xs">
+                        {briefingData.current.nextGame.date}
+                      </Badge>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium">vs {briefingData.current.nextGame.opponent}</span>
+                        <Badge variant="outline" className="text-xs">
+                          {briefingData.current.nextGame.location === 'home' ? 'Home' : 'Away'}
+                        </Badge>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <p className="text-xs font-medium text-warning flex items-center gap-1">
+                            <AlertTriangle className="h-3 w-3" />
+                            Concerns:
+                          </p>
+                          {briefingData.current.nextGame.concerns.map((concern, idx) => (
+                            <p key={idx} className="text-xs text-muted-foreground">• {concern}</p>
+                          ))}
+                        </div>
+                        
+                        <div className="space-y-1">
+                          <p className="text-xs font-medium text-success flex items-center gap-1">
+                            <TrendingUp className="h-3 w-3" />
+                            Leverage:
+                          </p>
+                          {briefingData.current.nextGame.leverage.map((lev, idx) => (
+                            <p key={idx} className="text-xs text-muted-foreground">• {lev}</p>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
                 
