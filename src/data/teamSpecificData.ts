@@ -80,9 +80,9 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
         name: 'Dak Prescott',
         position: 'Quarterback',
         number: '4',
-        stats: '32.8 comp%, 105.9 passer rating, 2024',
-        highlights: ['Team captain', 'Franchise QB since 2016', '2x Pro Bowler'],
-        careerUpdates: ['Signed $240M extension', 'Leading NFC East contenders'],
+        stats: '32.8 comp%, 105.9 passer rating',
+        highlights: ['• Team captain & franchise QB', '• $240M extension through 2028', '• 2x Pro Bowler, playoff concerns'],
+        careerUpdates: ['Leading NFC East race', 'Under playoff pressure'],
         espnId: '2577417',
         headshot: 'https://a.espncdn.com/i/headshots/nfl/players/full/2577417.png'
       },
@@ -90,9 +90,9 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
         name: 'Micah Parsons',
         position: 'Linebacker',
         number: '11',
-        stats: '14.0 sacks, 64 tackles, 2024 DPOY candidate',
-        highlights: ['2021 DROY', 'Pass rush specialist', '3x Pro Bowler'],
-        careerUpdates: ['Extension talks ongoing', 'Defensive anchor'],
+        stats: '14.0 sacks, 64 tackles, DPOY candidate',
+        highlights: ['• 2021 DROY, elite pass rusher', '• Extension talks creating drama', '• Defensive anchor, versatile weapon'],
+        careerUpdates: ['Contract negotiations ongoing', 'All-Pro level performance'],
         espnId: '4240069',
         headshot: 'https://a.espncdn.com/i/headshots/nfl/players/full/4240069.png'
       },
@@ -101,8 +101,8 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
         position: 'Wide Receiver',
         number: '88',
         stats: '135 targets, 1,749 yards, 12 TDs',
-        highlights: ['All-Pro receiver', 'Route runner elite', 'WR1 for Cowboys'],
-        careerUpdates: ['Signed 4-year $136M extension', 'Breakout superstar'],
+        highlights: ['• All-Pro receiver, elite route runner', '• $136M extension, WR1 status', '• Dak\'s favorite target, clutch performer'],
+        careerUpdates: ['Breakout superstar season', 'Carrying offensive load'],
         espnId: '4035687',
         headshot: 'https://a.espncdn.com/i/headshots/nfl/players/full/4035687.png'
       }
@@ -132,22 +132,22 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
       specialTeams: ['K - Kicker', 'P - Punter', 'LS - Long Snapper', 'KR - Kick Returner', 'PR - Punt Returner', 'ST - Special Teams']
     },
     smartQuestions: [
-      "What's your realistic take on Dak's playoff ceiling with this team?",
-      "Can Micah Parsons single-handedly carry this defense to a championship?", 
-      "Is Jerry Jones the biggest obstacle to Cowboys success?",
-      "How worried are you about the offensive line depth in playoffs?"
+      "Dak's $240M extension: worth it if they don't win a Super Bowl this year?",
+      "Micah Parsons holdout leverage: should Dallas pay him now or risk losing him?", 
+      "Jerry Jones at 82: is his stubbornness still the biggest obstacle to success?",
+      "CeeDee's emergence as alpha WR1: can he be the difference in January?"
     ],
     avoidTopics: [
-      "Don't ask whether it was a catch (Dez Bryant 2014)",
-      "Avoid mentioning Dak's injury history being 'glass bones'",
-      "Don't bring up Tony Romo vs Dak debates",
-      "Skip salary cap management criticisms unless current"
+      "Don't ask 'was it a catch' about Dez Bryant (2014) - it's tired",
+      "Avoid Dak injury jokes - fans are sensitive about durability",
+      "Don't rehash Tony Romo comparisons - that ship sailed",
+      "Skip Jerry Jones GM criticism unless it's about current moves"
     ],
     conversationStarters: [
-      "Cowboys-Eagles rivalry implications for NFC East dominance",
-      "Can this defense replicate their 2021 turnover success in playoffs?",
-      "Jerry Jones' latest comments about team expectations vs reality",
-      "Road playoff game concerns - historically tough for Dallas"
+      "Cowboys-Eagles Week 18 implications: who really owns NFC East?",
+      "Dak in Wild Card round: is this the year he breaks playoff curse?", 
+      "Micah Parsons contract drama: distraction or motivation for playoffs?",
+      "Jerry's latest soundbite: 'We're all-in' - but are they really?"
     ],
     divisionRivals: ['Eagles', 'Giants', 'Commanders']
   },
@@ -178,8 +178,8 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
         position: 'Quarterback',
         number: '1',
         stats: '3,858 passing yards, 692 rushing yards',
-        highlights: ['Dual-threat QB', 'MVP candidate 2022', 'Super Bowl appearance'],
-        careerUpdates: ['Signed massive extension', 'Leader of young team'],
+        highlights: ['• Dual-threat QB, Super Bowl experience', '• $255M extension, franchise cornerstone', '• MVP candidate 2022, playoff proven'],
+        careerUpdates: ['Leading NFC East race', 'Matured as pocket passer'],
         espnId: '4046653',
         headshot: 'https://a.espncdn.com/i/headshots/nfl/players/full/4046653.png'
       },
@@ -188,8 +188,8 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
         position: 'Wide Receiver', 
         number: '11',
         stats: '1,456 receiving yards, 11 TDs',
-        highlights: ['All-Pro receiver', 'Traded from Titans', 'Elite route runner'],
-        careerUpdates: ['Chemistry with Hurts improving', 'Contract extension'],
+        highlights: ['• All-Pro receiver, Titans trade steal', '• Elite route runner, YAC monster', '• Perfect chemistry with Hurts developing'],
+        careerUpdates: ['Contract extension secured', 'Becoming alpha WR1'],
         espnId: '4035004',
         headshot: 'https://a.espncdn.com/i/headshots/nfl/players/full/4035004.png'
       },
@@ -198,8 +198,8 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
         position: 'Center',
         number: '62',
         stats: '16 seasons, 7x Pro Bowl, All-Pro center',
-        highlights: ['Future Hall of Famer', 'Super Bowl champion', 'Emotional leader'],
-        careerUpdates: ['Considering retirement', 'Anchor of offensive line'],
+        highlights: ['• Future Hall of Famer, emotional leader', '• Super Bowl champion, iconic speech', '• Anchor of championship offensive line'],
+        careerUpdates: ['Retirement decision looming', 'Still elite at 37'],
         espnId: '14881'
       }
     ],
@@ -228,22 +228,22 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
       specialTeams: ['K - Kicker', 'P - Punter', 'LS - Long Snapper', 'KR - Kick Returner', 'PR - Punt Returner', 'ST - Special Teams']
     },
     smartQuestions: [
-      "Can Jalen Hurts take the next step as a pocket passer?",
-      "How sustainable is this Eagles defense for a championship run?",
-      "Is the NFC East the toughest division in football right now?",
-      "What's the ceiling for this Eagles team with current roster?"
+      "Jalen Hurts' pocket passing development: elite QB or system player?",
+      "Eagles defense vs Cowboys offense: who has playoff edge in NFC East?",
+      "Jason Kelce retirement: how much does losing him hurt Super Bowl chances?",
+      "A.J. Brown's impact since Titans trade: was he the missing championship piece?"
     ],
     avoidTopics: [
-      "Don't bring up the 'Dream Team' disaster unless relevant",
-      "Avoid comparing every QB to Carson Wentz",
-      "Don't assume fans hate Dallas more than they love Philly",
-      "Skip battery throwing jokes - they're old and tired"
+      "Don't bring up 'Dream Team' disaster - ancient history now",
+      "Avoid Carson Wentz comparisons - Hurts proved himself",
+      "Skip battery throwing jokes - tired Philly stereotypes",
+      "Don't assume Cowboys hatred defines all Eagles fans"
     ],
     conversationStarters: [
-      "Eagles-Cowboys rivalry: who's built for longer success?",
-      "Jalen Hurts' development into elite QB conversation",
-      "Philadelphia's championship window with this core",
-      "NFC playoff seeding implications for home field advantage"
+      "Eagles-Cowboys Week 18: is this preview of NFC East playoff future?",
+      "Hurts vs Dak: who's built for deeper playoff run this January?", 
+      "Kelce retirement decision: does he go out on top or run it back?",
+      "NFC East arms race: can Eagles sustain this level with salary cap?"
     ],
     divisionRivals: ['Cowboys', 'Giants', 'Commanders']
   },
@@ -369,8 +369,8 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
         position: 'Quarterback',
         number: '15',
         stats: '4,183 yards, 27 TDs, 14 INTs',
-        highlights: ['3x Super Bowl MVP', '2018 NFL MVP', 'No-look passes master'],
-        careerUpdates: ['Signed 10-year extension', 'Chasing Brady legacy'],
+        highlights: ['• 3x Super Bowl MVP, generational talent', '• $503M contract, face of NFL', '• Magic arm, no-look passes, playoff clutch'],
+        careerUpdates: ['Chasing three-peat history', 'GOAT conversation at 29'],
         espnId: '3139477',
         headshot: 'https://a.espncdn.com/i/headshots/nfl/players/full/3139477.png'
       },
@@ -379,8 +379,8 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
         position: 'Tight End',
         number: '87',
         stats: '93 catches, 984 yards, 5 TDs',
-        highlights: ['9x Pro Bowler', 'All-time great TE', 'Mahomes connection'],
-        careerUpdates: ['Dating Taylor Swift', 'Considering retirement timeline'],
+        highlights: ['• 9x Pro Bowler, all-time great TE', '• Mahomes connection, playoff legend', '• Taylor Swift relationship, global icon'],
+        careerUpdates: ['Retirement timeline unclear', 'Still elite at 35'],
         espnId: '15847',
         headshot: 'https://a.espncdn.com/i/headshots/nfl/players/full/15847.png'
       },
@@ -389,8 +389,8 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
         position: 'Defensive Tackle',
         number: '95',
         stats: '10.5 sacks, 29 tackles',
-        highlights: ['5x Pro Bowler', 'Interior pass rush', 'Championship experience'],
-        careerUpdates: ['New contract extension', 'Defensive anchor'],
+        highlights: ['• 5x Pro Bowler, interior pass rush master', '• $158M extension, defensive anchor', '• Championship experience, clutch performer'],
+        careerUpdates: ['Massive payday secured', 'Leading elite defense'],
         espnId: '2976499'
       }
     ],
@@ -419,22 +419,22 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
       specialTeams: ['K - Kicker', 'P - Punter', 'LS - Long Snapper', 'KR - Kick Returner', 'PR - Punt Returner', 'ST - Special Teams']
     },
     smartQuestions: [
-      "Can Mahomes threaten Brady's championship record?",
-      "Is Andy Reid the best coach in the NFL right now?",
-      "How long can this Chiefs dynasty realistically last?",
-      "What's Kansas City's biggest weakness heading into playoffs?"
+      "Mahomes three-peat: can he do what Brady never did consecutively?",
+      "Travis Kelce at 35: retirement after this season or one more with Swift watching?", 
+      "Chiefs dynasty sustainability: is Andy Reid the key or just Mahomes?",
+      "AFC Championship path: who's the biggest threat to KC in January?"
     ],
     avoidTopics: [
-      "Don't bring up old playoff collapses pre-Mahomes",
-      "Avoid Travis Kelce/Taylor Swift drama unless relevant",
-      "Skip comparing every young QB to Mahomes immediately",
-      "Don't assume they're guaranteed Super Bowl wins"
+      "Don't bring up pre-Mahomes playoff collapses - different team now",
+      "Avoid Taylor Swift drama unless Kelce-specific",
+      "Skip comparing every young QB to Mahomes immediately", 
+      "Don't assume Super Bowl is automatic - disrespects competition"
     ],
     conversationStarters: [
-      "Chiefs three-peat chances: realistic or wishful thinking?",
-      "Patrick Mahomes' place in GOAT QB conversation already",
-      "AFC Championship path: biggest threats to Kansas City",
-      "Andy Reid's legacy if he wins another Super Bowl"
+      "Three-peat pressure: is this the most scrutinized Chiefs season ever?",
+      "Mahomes at 29: already in GOAT conversation or needs more rings?", 
+      "Kelce-Swift effect: distraction or motivation for championship run?",
+      "AFC gauntlet: Ravens, Bills, Bengals - who's Chiefs' biggest threat?"
     ],
     divisionRivals: ['Broncos', 'Raiders', 'Chargers']
   },
@@ -466,8 +466,8 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
         position: 'Small Forward',
         number: '23',
         stats: '25.8 PPG, 8.0 RPG, 6.2 APG',
-        highlights: ['4x NBA champion', 'All-time scoring leader', 'Year 22 in NBA'],
-        careerUpdates: ['Playing with son Bronny', 'Chasing 5th championship'],
+        highlights: ['• 4x NBA champion, all-time scoring leader', '• Year 22 at 40, playing with son Bronny', '• GOAT debate participant, chase for 5th ring'],
+        careerUpdates: ['Historic father-son moment', 'Defying age expectations'],
         espnId: '1966',
         headshot: 'https://a.espncdn.com/i/headshots/nba/players/full/1966.png'
       },
@@ -476,8 +476,8 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
         position: 'Power Forward',
         number: '3',
         stats: '24.3 PPG, 11.4 RPG, 2.1 BPG',
-        highlights: ['2020 champion', 'Elite two-way player', '9x All-Star'],
-        careerUpdates: ['Staying healthy this season', 'Dominant playoff performer'],
+        highlights: ['• 2020 champion, elite two-way player', '• Injury-prone but dominant when healthy', '• Perfect complement to LeBron\'s skillset'],
+        careerUpdates: ['Healthiest season in years', 'Championship window closing'],
         espnId: '6583',
         headshot: 'https://a.espncdn.com/i/headshots/nba/players/full/6583.png'
       },
@@ -486,8 +486,8 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
         position: 'Shooting Guard',
         number: '15',
         stats: '17.2 PPG, 4.4 RPG, 5.8 APG',
-        highlights: ['Undrafted to starter', 'Clutch performer', 'Fan favorite'],
-        careerUpdates: ['Signed extension', 'Key role player'],
+        highlights: ['• Undrafted gem, clutch performer', '• $56M extension, fan favorite', '• Third star emergence, playoff proven'],
+        careerUpdates: ['Breakout season continuing', 'Key playoff performer'],
         espnId: '4278073'
       }
     ],

@@ -84,11 +84,43 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
   
   // Get team-specific enhanced data
   const teamSpecific = getTeamSpecificData(teamName);
+
+  // Helper function to get appropriate team logo
+  const getTeamLogo = (teamId?: string, sport?: string) => {
+    if (teamId) {
+      const logoMap: Record<string, string> = {
+        // NFL
+        'cowboys': '🤠',
+        'eagles': '🦅', 
+        'giants': '🏛️',
+        'chiefs': '🏈',
+        // NBA
+        'lakers': '💜',
+        'celtics': '🍀',
+        'warriors': '⚡',
+        'mavericks': '🐎',
+        // MLB
+        'dodgers': '⚾',
+        'yankees': '🗽'
+      };
+      if (logoMap[teamId]) return logoMap[teamId];
+    }
+    
+    // Fallback by sport
+    const sportLogos: Record<string, string> = {
+      'football': '🏈',
+      'basketball': '🏀', 
+      'baseball': '⚾',
+      'hockey': '🏒',
+      'soccer': '⚽'
+    };
+    return sportLogos[sport?.toLowerCase() || ''] || '🏆';
+  };
   
   const briefingData = {
     title: teamName,
     subtitle: `${teamLeague} • Professional`,
-    logo: teamInfo?.logo || "⚽", 
+    logo: getTeamLogo(teamSpecific?.teamId, teamInfo?.sport || sport), 
     colors: espnTeam ? [`#${espnTeam.color}`, `#${espnTeam.alternateColor}`] : (teamInfo?.colors || ["#1D4ED8", "#FF6B35"]),
     
     basics: {
