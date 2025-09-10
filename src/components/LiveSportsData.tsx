@@ -16,7 +16,11 @@ import {
   WifiOff
 } from "lucide-react";
 
-export function LiveSportsData() {
+interface LiveSportsDataProps {
+  onTeamClick?: (teamName: string, teamInfo: any) => void;
+}
+
+export function LiveSportsData({ onTeamClick }: LiveSportsDataProps) {
   const { loading, error, fetchLeagueData } = useSportsData();
   const [activeLeague, setActiveLeague] = useState("nfl");
   const [leagueData, setLeagueData] = useState<any>(null);
@@ -166,20 +170,38 @@ export function LiveSportsData() {
                     {leagueData?.sports?.[0]?.leagues?.[0]?.teams ? (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-64 overflow-y-auto">
                         {leagueData.sports[0].leagues[0].teams.slice(0, 8).map((teamObj: any, index: number) => (
-                          <div key={index} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border">
+                          <div 
+                            key={index} 
+                            className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border cursor-pointer hover:bg-muted/50 hover:border-primary/50 transition-all duration-200 group"
+                            onClick={() => onTeamClick?.(teamObj.team.displayName, {
+                              fullName: teamObj.team.displayName,
+                              location: teamObj.team.location,
+                              abbreviation: teamObj.team.abbreviation,
+                              color: teamObj.team.color,
+                              sport: leagues.find(l => l.id === activeLeague)?.name?.toLowerCase(),
+                              league: leagueData?.sports?.[0]?.leagues?.[0]?.name
+                            })}
+                          >
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white"
+                              <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white group-hover:scale-110 transition-transform"
                                    style={{ backgroundColor: `#${teamObj.team.color}` }}>
                                 {teamObj.team.abbreviation}
                               </div>
                               <div>
-                                <div className="font-medium text-sm">{teamObj.team.displayName}</div>
+                                <div className="font-medium text-sm group-hover:text-primary transition-colors">{teamObj.team.displayName}</div>
                                 <div className="text-xs text-muted-foreground">{teamObj.team.location}</div>
                               </div>
                             </div>
-                            <Badge variant="outline" className="text-xs">
-                              {teamObj.team.isActive ? "Active" : "Inactive"}
-                            </Badge>
+                            <div className="flex items-center gap-2">
+                              <Badge variant="outline" className="text-xs">
+                                {teamObj.team.isActive ? "Active" : "Inactive"}
+                              </Badge>
+                              <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                                <Badge variant="default" className="text-xs">
+                                  Click for briefing
+                                </Badge>
+                              </div>
+                            </div>
                           </div>
                         ))}
                       </div>

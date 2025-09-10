@@ -31,11 +31,25 @@ const Index = () => {
     }, 100);
   };
 
+  const handleTeamClick = (teamName: string, teamInfo: any) => {
+    console.log("Team clicked:", teamName, teamInfo);
+    // Create mock results for the clicked team
+    const mockResults = {
+      teamName: teamInfo.fullName,
+      location: teamInfo.location,
+      sport: teamInfo.sport,
+      league: teamInfo.league,
+      clickedFromLiveData: true
+    };
+    
+    handleSearchResults(mockResults, teamName, teamInfo);
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <HeroSection onSearchResults={handleSearchResults} />
       <CategoryNavigation />
-      <LiveSportsData />
+      <LiveSportsData onTeamClick={handleTeamClick} />
       
       {/* Search Results Section */}
       {searchResults && (
