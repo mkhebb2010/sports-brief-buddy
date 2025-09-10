@@ -85,28 +85,9 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
   // Get team-specific enhanced data
   const teamSpecific = getTeamSpecificData(teamName);
 
-  // Helper function to get appropriate team logo
+  // Helper function to get appropriate sport logo
   const getTeamLogo = (teamId?: string, sport?: string) => {
-    if (teamId) {
-      const logoMap: Record<string, string> = {
-        // NFL
-        'cowboys': '🤠',
-        'eagles': '🦅', 
-        'giants': '🏛️',
-        'chiefs': '🏈',
-        // NBA
-        'lakers': '💜',
-        'celtics': '🍀',
-        'warriors': '⚡',
-        'mavericks': '🐎',
-        // MLB
-        'dodgers': '⚾',
-        'yankees': '🗽'
-      };
-      if (logoMap[teamId]) return logoMap[teamId];
-    }
-    
-    // Fallback by sport
+    // Match by sport type, not individual teams
     const sportLogos: Record<string, string> = {
       'football': '🏈',
       'basketball': '🏀', 
@@ -114,6 +95,24 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
       'hockey': '🏒',
       'soccer': '⚽'
     };
+    
+    // Check sport from team data first
+    if (teamSpecific?.teamId) {
+      // NFL teams
+      if (['cowboys', 'eagles', 'giants', 'chiefs'].includes(teamSpecific.teamId)) {
+        return '🏈';
+      }
+      // NBA teams
+      if (['lakers', 'celtics', 'warriors', 'mavericks'].includes(teamSpecific.teamId)) {
+        return '🏀';
+      }
+      // MLB teams
+      if (['dodgers', 'yankees'].includes(teamSpecific.teamId)) {
+        return '⚾';
+      }
+    }
+    
+    // Fallback to sport parameter
     return sportLogos[sport?.toLowerCase() || ''] || '🏆';
   };
   
