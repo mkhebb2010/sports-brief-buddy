@@ -19,16 +19,36 @@ interface PlayerCardProps {
 
 export function PlayerCard({ player }: PlayerCardProps) {
   const handleEspnClick = () => {
-    const espnUrl = player.espnId 
-      ? `https://www.espn.com/nfl/player/_/id/${player.espnId}`
-      : `https://www.espn.com/nfl/players`;
+    let espnUrl = 'https://www.espn.com/';
+    
+    if (player.espnId) {
+      // Determine sport from ESPN ID format or other indicators
+      if (player.espnId.includes('/')) {
+        // Handle full ESPN player URLs
+        espnUrl = `https://www.espn.com/nfl/player/_/id/${player.espnId.split('/').pop()}`;
+      } else {
+        // Assume NFL for now, can be enhanced based on sport
+        espnUrl = `https://www.espn.com/nfl/player/_/id/${player.espnId}`;
+      }
+    } else {
+      // Generic ESPN search for the player
+      const playerName = encodeURIComponent(player.name);
+      espnUrl = `https://www.espn.com/search/_/q/${playerName}`;
+    }
+    
     window.open(espnUrl, "_blank");
+  };
+
+  const handleDoubleClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    handleEspnClick();
   };
 
   return (
     <Card 
       className="hover:shadow-md transition-all cursor-pointer group border-l-4 border-l-primary/20 hover:border-l-primary"
       onClick={handleEspnClick}
+      onDoubleClick={handleDoubleClick}
     >
       <CardContent className="p-4">
         <div className="flex items-start gap-3">

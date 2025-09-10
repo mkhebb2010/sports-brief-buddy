@@ -83,7 +83,7 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
         stats: '32.8 comp%, 105.9 passer rating, 2024 season',
         highlights: ['Team captain', 'Franchise QB since 2016', '2x Pro Bowler'],
         careerUpdates: ['Signed $240M extension', 'Leading NFC East contenders'],
-        espnId: 'dak-prescott/2577417',
+        espnId: '2577417',
         headshot: 'https://a.espncdn.com/i/headshots/nfl/players/full/2577417.png'
       },
       {
@@ -93,7 +93,7 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
         stats: '14.0 sacks, 64 tackles, 2024 DPOY candidate',
         highlights: ['2021 DROY', 'Pass rush specialist', '3x Pro Bowler'],
         careerUpdates: ['Extension talks ongoing', 'Defensive anchor'],
-        espnId: 'micah-parsons/4240069',
+        espnId: '4240069',
         headshot: 'https://a.espncdn.com/i/headshots/nfl/players/full/4240069.png'
       },
       {
@@ -103,7 +103,7 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
         stats: '135 targets, 1,749 yards, 12 TDs receiving',
         highlights: ['All-Pro receiver', 'Jerry Rice Award winner', 'Route runner elite'],
         careerUpdates: ['Signed 4-year $136M extension', 'WR1 for Cowboys'],
-        espnId: 'ceedee-lamb/4035687',
+        espnId: '4035687',
         headshot: 'https://a.espncdn.com/i/headshots/nfl/players/full/4035687.png'
       },
       {
@@ -113,7 +113,7 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
         stats: '5 INTs, 11 PD, shutdown coverage 2024',
         highlights: ['2021 INT leader (11)', 'Pro Bowl CB', 'Ball hawk mentality'],
         careerUpdates: ['Recovered from ACL', 'Lockdown corner'],
-        espnId: 'trevon-diggs/4036131'
+        espnId: '4036131'
       }
     ],
     currentRecord: {
@@ -122,7 +122,7 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
       divisionRank: 2,
       lastGame: {
         opponent: 'Philadelphia Eagles',
-        score: 'L 26-17',
+        score: '26-17',
         result: 'L',
         location: 'away',
         highlights: ['Struggled in divisional matchup', 'Offensive line injuries showed', 'Defense kept game close early']
@@ -162,6 +162,91 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
       "Micah Parsons extension negotiations impact on team chemistry"
     ],
     divisionRivals: ['Eagles', 'Giants', 'Commanders']
+  },
+  
+  'eagles': {
+    teamId: 'eagles',
+    owner: 'Jeffrey Lurie',
+    commissioner: 'Roger Goodell',
+    historicalFacts: {
+      championships: { count: 4, years: [1948, 1949, 1960, 2017] },
+      playoffAppearances: 27,
+      divisionTitles: 14,
+      retiredNumbers: ['5', '15', '20', '40', '44', '60', '70', '92', '99']
+    },
+    legendaryPlayers: [
+      { name: 'Brian Dawkins', position: 'S', years: '1996-2008' },
+      { name: 'Reggie White', position: 'DE', years: '1985-1992' },
+      { name: 'Donovan McNabb', position: 'QB', years: '1999-2009' },
+      { name: 'Chuck Bednarik', position: 'LB/C', years: '1949-1962' }
+    ],
+    legendaryCoaches: [
+      { name: 'Andy Reid', years: '1999-2012', achievements: '5 NFC Championship games' },
+      { name: 'Doug Pederson', years: '2016-2020', achievements: '2017 Super Bowl win' }
+    ],
+    currentRoster: [
+      {
+        name: 'Jalen Hurts',
+        position: 'Quarterback',
+        number: '1',
+        stats: '3,858 passing yards, 692 rushing yards, 2024',
+        highlights: ['Dual-threat QB', 'MVP candidate 2022', 'Super Bowl appearance'],
+        careerUpdates: ['Signed massive extension', 'Leader of young team'],
+        espnId: '4046653'
+      },
+      {
+        name: 'A.J. Brown',
+        position: 'Wide Receiver', 
+        number: '11',
+        stats: '1,456 receiving yards, 11 TDs, 2024',
+        highlights: ['All-Pro receiver', 'Traded from Titans', 'Elite route runner'],
+        careerUpdates: ['Chemistry with Hurts improving', 'Contract extension'],
+        espnId: '4035004'
+      }
+    ],
+    currentRecord: {
+      wins: 11,
+      losses: 6,
+      divisionRank: 1,
+      lastGame: {
+        opponent: 'New York Giants',
+        score: '33-25',
+        result: 'W',
+        location: 'home',
+        highlights: ['Hurts 3 total TDs', 'Defense forced 2 turnovers', 'Division clinching win']
+      },
+      nextGame: {
+        opponent: 'Tampa Bay Buccaneers',
+        date: 'Wild Card Weekend',
+        location: 'home',
+        concerns: ['Playoff inexperience for some', 'Injury concerns on defense'],
+        leverage: ['Home field advantage', 'Hurts playoff experience', 'Strong running game']
+      }
+    },
+    positions: {
+      offense: ['QB - Quarterback', 'RB - Running Back', 'FB - Fullback', 'WR - Wide Receiver', 'TE - Tight End', 'LT - Left Tackle', 'LG - Left Guard', 'C - Center', 'RG - Right Guard', 'RT - Right Tackle'],
+      defense: ['DE - Defensive End', 'DT - Defensive Tackle', 'NT - Nose Tackle', 'LB - Linebacker', 'MLB - Middle Linebacker', 'OLB - Outside Linebacker', 'CB - Cornerback', 'S - Safety', 'FS - Free Safety', 'SS - Strong Safety'],
+      specialTeams: ['K - Kicker', 'P - Punter', 'LS - Long Snapper', 'KR - Kick Returner', 'PR - Punt Returner', 'ST - Special Teams']
+    },
+    smartQuestions: [
+      "Can Jalen Hurts take the next step as a pocket passer?",
+      "How sustainable is this Eagles defense for a championship run?",
+      "Is the NFC East the toughest division in football right now?",
+      "What's the ceiling for this Eagles team with current roster construction?"
+    ],
+    avoidTopics: [
+      "Don't bring up the 'Dream Team' disaster unless relevant",
+      "Avoid comparing every QB to Carson Wentz",
+      "Don't assume fans hate Dallas more than they love Philly",
+      "Skip battery throwing jokes - they're old and tired"
+    ],
+    conversationStarters: [
+      "Eagles-Cowboys rivalry: who's built for longer success?",
+      "Jalen Hurts' development into elite QB conversation",
+      "Philadelphia's championship window with this core",
+      "NFC playoff seeding implications for home field advantage"
+    ],
+    divisionRivals: ['Cowboys', 'Giants', 'Commanders']
   },
   
   'mavericks': {
@@ -251,5 +336,50 @@ export const teamSpecificDatabase: Record<string, TeamSpecificData> = {
 };
 
 export function getTeamSpecificData(teamId: string): TeamSpecificData | null {
-  return teamSpecificDatabase[teamId.toLowerCase()] || null;
+  if (!teamId) return null;
+  
+  const searchTerm = teamId.toLowerCase();
+  
+  // Direct match first
+  if (teamSpecificDatabase[searchTerm]) {
+    return teamSpecificDatabase[searchTerm];
+  }
+  
+  // Try to match by team components (city, nickname, full name)
+  for (const [key, teamData] of Object.entries(teamSpecificDatabase)) {
+    // Match by team nickname
+    if (searchTerm.includes(key)) {
+      return teamData;
+    }
+    
+    // Match by variations for NFL teams
+    if (key === 'cowboys' && (
+      searchTerm.includes('dallas') || 
+      searchTerm.includes('cowboys') ||
+      searchTerm === 'dal'
+    )) {
+      return teamData;
+    }
+    
+    if (key === 'eagles' && (
+      searchTerm.includes('philadelphia') || 
+      searchTerm.includes('eagles') ||
+      searchTerm.includes('philly') ||
+      searchTerm === 'phi'
+    )) {
+      return teamData;
+    }
+    
+    // Match by variations for NBA teams
+    if (key === 'mavericks' && (
+      searchTerm.includes('dallas') || 
+      searchTerm.includes('mavericks') ||
+      searchTerm.includes('mavs') ||
+      searchTerm === 'dal'
+    )) {
+      return teamData;
+    }
+  }
+  
+  return null;
 }
