@@ -60,7 +60,7 @@ export class SportsAPIService {
     }
   }
 
-  // Search for specific team
+  // Enhanced search for specific team with detailed data
   static async searchTeam(teamName: string, sport: string) {
     try {
       let endpoint = "";
@@ -88,18 +88,79 @@ export class SportsAPIService {
       const response = await fetch(endpoint);
       const data = await response.json();
       
-      // Filter teams by name
+      // Filter teams by name and enhance with additional data
       if (data.sports && data.sports[0] && data.sports[0].leagues) {
         const teams = data.sports[0].leagues[0].teams;
-        return teams.filter((team: any) => 
+        const foundTeams = teams.filter((team: any) => 
           team.team.displayName.toLowerCase().includes(teamName.toLowerCase()) ||
-          team.team.name.toLowerCase().includes(teamName.toLowerCase())
+          team.team.name.toLowerCase().includes(teamName.toLowerCase()) ||
+          team.team.location.toLowerCase().includes(teamName.toLowerCase())
         );
+        
+        // Enhance each team with additional ESPN data
+        const enhancedTeams = await Promise.all(
+          foundTeams.map(async (teamObj: any) => {
+            try {
+              // Get team record and recent games
+              const teamId = teamObj.team.id;
+              const recordResponse = await fetch(`${endpoint}/${teamId}`);
+              const recordData = await recordResponse.json();
+              
+              return {
+                ...teamObj,
+                enhancedData: {
+                  record: recordData.team?.record,
+                  nextEvent: recordData.team?.nextEvent,
+                  standingSummary: recordData.team?.standingSummary,
+                  leaders: recordData.team?.leaders
+                }
+              };
+            } catch (error) {
+              console.log(`Could not enhance data for team ${teamObj.team.displayName}`);
+              return teamObj;
+            }
+          })
+        );
+        
+        return enhancedTeams;
       }
       
       return [];
     } catch (error) {
       console.error("Error searching team:", error);
+      throw error;
+    }
+  }
+
+  // Get team statistics and performance data
+  static async getTeamStats(sport: string, teamId: string) {
+    try {
+      let endpoint = "";
+      switch (sport.toLowerCase()) {
+        case "football":
+        case "nfl":
+          endpoint = `${ESPN_BASE_URL}/football/nfl/teams/${teamId}`;
+          break;
+        case "basketball":
+        case "nba":
+          endpoint = `${ESPN_BASE_URL}/basketball/nba/teams/${teamId}`;
+          break;
+        case "baseball":
+        case "mlb":
+          endpoint = `${ESPN_BASE_URL}/baseball/mlb/teams/${teamId}`;
+          break;
+        case "hockey":
+        case "nhl":
+          endpoint = `${ESPN_BASE_URL}/hockey/nhl/teams/${teamId}`;
+          break;
+        default:
+          endpoint = `${ESPN_BASE_URL}/football/nfl/teams/${teamId}`;
+      }
+      
+      const response = await fetch(endpoint);
+      return await response.json();
+    } catch (error) {
+      console.error("Error fetching team stats:", error);
       throw error;
     }
   }

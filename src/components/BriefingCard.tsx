@@ -30,6 +30,7 @@ import { PlayerCard } from "./briefing/PlayerCard";
 import { RulesExplainer } from "./briefing/RulesExplainer";
 import { ResourceLinks } from "./briefing/ResourceLinks";
 import { getTeamSpecificData } from "@/data/teamSpecificData";
+import { BriefingDataService } from "@/services/BriefingDataService";
 
 interface BriefingCardProps {
   sport: string;
@@ -116,6 +117,10 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
     return sportLogos[sport?.toLowerCase() || ''] || '🏆';
   };
   
+  // Generate enhanced briefing data using ESPN API and AI-crafted content
+  const enhancedBriefing = teamSpecific ? 
+    BriefingDataService.generateEnhancedBriefing(teamSpecific, espnTeam) : null;
+
   const briefingData = {
     title: teamName,
     subtitle: `${teamLeague} • Professional`,
@@ -147,11 +152,16 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
     },
     
     current: {
-      record: teamSpecific?.currentRecord ? 
-        `${teamSpecific.currentRecord.wins}-${teamSpecific.currentRecord.losses}${teamSpecific.currentRecord.ties ? `-${teamSpecific.currentRecord.ties}` : ''}` :
-        espnTeam?.record?.displayValue || "Season in Progress",
-      standing: `${teamInfo?.conference || "Conference"} ${teamInfo?.division ? `• ${teamInfo.division} Division` : ""}`,
+      // Use ESPN API data when available, fall back to team-specific data
+      record: espnTeam?.enhancedData?.record?.displayValue || 
+              (teamSpecific?.currentRecord ? 
+                `${teamSpecific.currentRecord.wins}-${teamSpecific.currentRecord.losses}${teamSpecific.currentRecord.ties ? `-${teamSpecific.currentRecord.ties}` : ''}` :
+                "Season in Progress"),
+      standing: espnTeam?.enhancedData?.standingSummary || 
+               `${teamInfo?.conference || "Conference"} ${teamInfo?.division ? `• ${teamInfo.division} Division` : ""}`,
       divisionRank: teamSpecific?.currentRecord?.divisionRank || "TBD",
+      
+      // Enhanced with ESPN API data
       lastGame: teamSpecific?.currentRecord?.lastGame || {
         opponent: "Recent Opponent",
         score: "Check ESPN",
@@ -159,14 +169,27 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
         location: 'home' as const,
         highlights: ["Game details available on ESPN"]
       },
-      nextGame: teamSpecific?.currentRecord?.nextGame || {
+      nextGame: espnTeam?.enhancedData?.nextEvent?.[0] ? {
+        opponent: espnTeam.enhancedData.nextEvent[0].name || "Next Opponent",
+        date: espnTeam.enhancedData.nextEvent[0].date || "TBD",
+        location: 'home' as const,
+        concerns: enhancedBriefing?.currentPerformance?.slice(0, 2) || ["Monitor team health"],
+        leverage: enhancedBriefing?.keyInsights?.slice(0, 2) || ["Preparation key"]
+      } : (teamSpecific?.currentRecord?.nextGame || {
         opponent: "Next Opponent", 
         date: "TBD",
         location: 'home' as const,
         concerns: ["Monitor team health"],
         leverage: ["Home field advantage"]
-      },
-      keyPlayers: teamSpecific?.currentRoster || [
+      }),
+      
+      // Enhanced player data with ESPN integration
+      keyPlayers: teamSpecific?.currentRoster?.map(player => ({
+        ...player,
+        highlights: enhancedBriefing ? 
+          BriefingDataService.generatePlayerHighlights(player, espnTeam) : 
+          player.highlights
+      })) || [
         { 
           name: "Active Roster", 
           position: "Players", 
@@ -182,21 +205,24 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
     },
     
     conversation: {
-      talkingPoints: teamSpecific?.conversationStarters || [
-        `Current ${teamName} season performance`,
-        `Key players and standout performances`,
-        `${teamLeague} standings and playoff outlook`
-      ],
+      // Use AI-generated content based on ESPN data
+      talkingPoints: enhancedBriefing?.conversationStarters || 
+                    teamSpecific?.conversationStarters || [
+                      `Current ${teamName} season performance`,
+                      `Key players and standout performances`,
+                      `${teamLeague} standings and playoff outlook`
+                    ],
       recentNews: [
         "Latest team updates from ESPN",
         "Recent game highlights and analysis", 
         "Upcoming matchups and schedule"
       ],
-      smartQuestions: teamSpecific?.smartQuestions || [
-        `What's your take on ${teamName}'s season so far?`,
-        `Who do you think is their most valuable player?`,
-        `How do you see them performing in upcoming games?`
-      ],
+      smartQuestions: enhancedBriefing?.smartQuestions || 
+                     teamSpecific?.smartQuestions || [
+                       `What's your take on ${teamName}'s season so far?`,
+                       `Who do you think is their most valuable player?`,
+                       `How do you see them performing in upcoming games?`
+                     ],
       avoidTopics: teamSpecific?.avoidTopics || [
         "Avoid controversial trade rumors without facts",
         "Don't speculate about injuries or personal issues"
