@@ -157,13 +157,39 @@ export function LiveSportsData() {
                     Last updated: {lastUpdated?.toLocaleString()}
                   </div>
                   
-                  {/* This would display actual API data */}
-                  <div className="text-center py-4 text-muted-foreground">
-                    <Trophy className="h-8 w-8 mx-auto mb-2" />
-                    <p>ESPN data loaded successfully!</p>
-                    <p className="text-xs mt-1">
-                      Data structure: {JSON.stringify(Object.keys(leagueData)).substring(0, 100)}...
-                    </p>
+                  {/* Display actual ESPN API data */}
+                  <div className="space-y-4">
+                    <div className="text-sm font-medium">
+                      {leagueData?.sports?.[0]?.leagues?.[0]?.name || `${leagues.find(l => l.id === activeLeague)?.name} Teams`}
+                    </div>
+                    
+                    {leagueData?.sports?.[0]?.leagues?.[0]?.teams ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-64 overflow-y-auto">
+                        {leagueData.sports[0].leagues[0].teams.slice(0, 8).map((teamObj: any, index: number) => (
+                          <div key={index} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white"
+                                   style={{ backgroundColor: `#${teamObj.team.color}` }}>
+                                {teamObj.team.abbreviation}
+                              </div>
+                              <div>
+                                <div className="font-medium text-sm">{teamObj.team.displayName}</div>
+                                <div className="text-xs text-muted-foreground">{teamObj.team.location}</div>
+                              </div>
+                            </div>
+                            <Badge variant="outline" className="text-xs">
+                              {teamObj.team.isActive ? "Active" : "Inactive"}
+                            </Badge>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-center py-4 text-muted-foreground">
+                        <Trophy className="h-8 w-8 mx-auto mb-2" />
+                        <p>ESPN data loaded successfully!</p>
+                        <p className="text-xs mt-1">Raw data available</p>
+                      </div>
+                    )}
                   </div>
                 </div>
               ) : (

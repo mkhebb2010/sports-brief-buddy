@@ -54,6 +54,7 @@ const Index = () => {
               sport={teamInfo?.sport || 'football'}
               team={teamInfo?.fullName || searchQuery}
               teamInfo={teamInfo}
+              apiResults={searchResults}
             />
           </div>
         </section>

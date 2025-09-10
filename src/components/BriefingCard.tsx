@@ -21,9 +21,10 @@ interface BriefingCardProps {
   team?: string;
   athlete?: string;
   teamInfo?: any;
+  apiResults?: any[];
 }
 
-export function BriefingCard({ sport, team, athlete, teamInfo }: BriefingCardProps) {
+export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: BriefingCardProps) {
   const [activeTab, setActiveTab] = useState("current");
 
   // Dynamic data based on team and sport
@@ -58,54 +59,60 @@ export function BriefingCard({ sport, team, athlete, teamInfo }: BriefingCardPro
     }
   };
 
+  // Extract actual ESPN API data if available
+  const espnTeam = apiResults?.[0]?.team;
+  
+  const teamName = espnTeam?.displayName || teamInfo?.fullName || team || athlete || sport;
+  const teamLeague = teamInfo?.league || sport.toUpperCase();
+  
   const briefingData = {
-    title: teamInfo?.fullName || team || athlete || sport,
-    subtitle: `${teamInfo?.league || sport.toUpperCase()} • Professional`,
+    title: teamName,
+    subtitle: `${teamLeague} • Professional`,
     logo: teamInfo?.logo || "⚽", 
-    colors: teamInfo?.colors || ["#1D4ED8", "#FF6B35"],
+    colors: espnTeam ? [`#${espnTeam.color}`, `#${espnTeam.alternateColor}`] : (teamInfo?.colors || ["#1D4ED8", "#FF6B35"]),
     
     basics: {
       sport: teamInfo?.sport || sport,
-      league: teamInfo?.league || "Professional League",
+      league: teamLeague,
       founded: teamInfo?.sport === "hockey" ? "1926" : "1966", 
-      stadium: teamInfo?.sport === "hockey" ? "Hockey Arena" : "Home Stadium",
-      keyRules: getSportRules(teamInfo?.sport || sport)
+      stadium: `${espnTeam?.location || teamInfo?.city || "Home"} ${teamInfo?.sport === "hockey" ? "Arena" : "Stadium"}`,
+      keyRules: getSportRules(teamInfo?.sport || sport),
+      abbreviation: espnTeam?.abbreviation,
+      location: espnTeam?.location || teamInfo?.city
     },
     
     current: {
-      record: "42-40",
-      standing: "10th in Eastern Conference",
-      streak: "W3",
-      nextGame: "vs Lakers • Tomorrow 8PM EST",
+      record: "Season in Progress",
+      standing: `${teamInfo?.conference || "Conference"} ${teamInfo?.division ? `• ${teamInfo.division} Division` : ""}`,
+      streak: "Live Stats",
+      nextGame: espnTeam?.links?.find((link: any) => link.rel.includes("schedule"))?.href ? "Check Schedule →" : "Schedule Available",
       keyPlayers: [
-        { name: "DeMar DeRozan", position: "SG", stats: "28.5 PPG" },
-        { name: "Zach LaVine", position: "SG", stats: "24.2 PPG" },
-        { name: "Nikola Vučević", position: "C", stats: "17.8 PPG, 11.0 RPG" }
+        { name: "Active Roster", position: "Players", stats: "Season Stats" },
+        { name: "Starting Lineup", position: "Core", stats: "Performance Data" }
       ],
-      injuries: [
-        { player: "Lonzo Ball", status: "Out", injury: "Knee surgery" }
-      ]
+      injuries: [],
+      espnLinks: espnTeam?.links || []
     },
     
     conversation: {
       talkingPoints: [
-        "DeMar DeRozan having a career year at 34",
-        "The Bulls are fighting for a playoff spot",
-        "New coach Billy Donovan's impact"
+        `Current ${teamName} season performance`,
+        `Key players and standout performances`,
+        `${teamLeague} standings and playoff outlook`
       ],
       recentNews: [
-        "DeRozan named Eastern Conference Player of the Week",
-        "Trade rumors swirling around Zach LaVine",
-        "Bulls looking to make late season push"
+        "Latest team updates from ESPN",
+        "Recent game highlights and analysis", 
+        "Upcoming matchups and schedule"
       ],
       smartQuestions: [
-        "What do you think about DeRozan's clutch performances?",
-        "Do you see the Bulls making the playoffs?",
-        "How has the new coaching change affected the team?"
+        `What's your take on ${teamName}'s season so far?`,
+        `Who do you think is their most valuable player?`,
+        `How do you see them performing in upcoming games?`
       ],
       avoidTopics: [
-        "Don't mention the Michael Jordan comparisons",
-        "Avoid bringing up the Jerry Krause era"
+        "Avoid controversial trade rumors without facts",
+        "Don't speculate about injuries or personal issues"
       ]
     }
   };
@@ -237,9 +244,30 @@ export function BriefingCard({ sport, team, athlete, teamInfo }: BriefingCardPro
             
             <div className="flex items-center gap-2 p-4 bg-primary/10 rounded-lg border border-primary/20">
               <Calendar className="h-5 w-5 text-primary" />
-              <span className="font-medium">Next Game:</span>
+              <span className="font-medium">Schedule:</span>
               <span>{briefingData.current.nextGame}</span>
             </div>
+
+            {/* ESPN Links */}
+            {briefingData.current.espnLinks.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="font-semibold text-sm">ESPN Resources:</h4>
+                <div className="grid grid-cols-2 gap-2">
+                  {briefingData.current.espnLinks.slice(0, 4).map((link: any, index: number) => (
+                    <Button
+                      key={index}
+                      size="sm"
+                      variant="outline"
+                      className="h-8 text-xs justify-start"
+                      onClick={() => window.open(link.href, "_blank")}
+                    >
+                      <ExternalLink className="h-3 w-3 mr-1" />
+                      {link.shortText}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="conversation" className="mt-6 space-y-6">
