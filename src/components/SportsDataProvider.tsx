@@ -118,31 +118,41 @@ export class SportsAPIService {
               let roster: any[] = [];
               try {
                 const rosterList = await rosterListRes?.json();
-                const rawAthletes: any[] = Array.isArray(rosterList?.athletes)
-                  ? rosterList.athletes
-                  : (rosterList?.items || []);
 
-                if (rawAthletes.length > 0 && (rawAthletes[0]?.fullName || rawAthletes[0]?.displayName)) {
-                  // Data already includes athlete objects – map directly
-                  roster = rawAthletes.slice(0, 20).map((ath: any) => ({
+                // Normalize athletes array across possible response shapes
+                const grouped = Array.isArray(rosterList?.athletes)
+                  ? rosterList.athletes.flatMap((grp: any) =>
+                      Array.isArray(grp?.items) ? grp.items : (Array.isArray(grp?.athletes) ? grp.athletes : [])
+                    )
+                  : [];
+                const athletesItems = Array.isArray(rosterList?.athletes?.items)
+                  ? rosterList.athletes.items
+                  : [];
+                const flatItems = Array.isArray(rosterList?.items) ? rosterList.items : [];
+
+                const rawAthletes: any[] = grouped.length ? grouped : (athletesItems.length ? athletesItems : flatItems);
+
+                const hasDirectData = rawAthletes.some((a: any) => a?.fullName || a?.displayName);
+
+                if (hasDirectData) {
+                  roster = rawAthletes.slice(0, 25).map((ath: any) => ({
                     id: ath.id,
                     name: ath.fullName || ath.displayName,
-                    position: ath.position?.abbreviation || ath.position?.name || 'Player',
-                    number: ath.jersey || '',
+                    position: ath.position?.abbreviation || ath.position?.name || ath.position || 'Player',
+                    number: ath.jersey || ath.uniform || '',
                     stats: ath.seasonSummary || 'Active Player',
                     highlights: [
-                      `Current ${leagueSlug.toUpperCase()} ${ath.position?.name || 'player'}`,
+                      `Current ${leagueSlug.toUpperCase()} ${ath.position?.name || ath.position?.abbreviation || 'player'}`,
                       ath.experience?.displayValue ? `${ath.experience.displayValue} experience` : 'Rostered this season',
                     ].filter(Boolean),
                     careerUpdates: [],
-                    espnId: String(ath.id),
-                    headshot: ath.headshot?.href || `https://a.espncdn.com/i/headshots/${leagueSlug}/players/full/${ath.id}.png`,
+                    espnId: String(ath.id || ''),
+                    headshot: ath.headshot?.href || ath.image?.href || `https://a.espncdn.com/i/headshots/${leagueSlug}/players/full/${ath.id}.png`,
                   }));
                 } else {
                   // Fallback: fetch athlete details from provided refs
-                  const athleteItems: any[] = rawAthletes;
-                  const detailFetches = athleteItems.slice(0, 20).map((item: any) =>
-                    fetch(item.$ref || item.href).then(r => r.json()).catch(() => null)
+                  const detailFetches = rawAthletes.slice(0, 25).map((item: any) =>
+                    fetch(item.$ref || item.href || item.athlete?.$ref).then(r => r.json()).catch(() => null)
                   );
                   const athleteDetails = await Promise.all(detailFetches);
                   roster = athleteDetails
@@ -162,6 +172,8 @@ export class SportsAPIService {
                       headshot: ath.headshot?.href || `https://a.espncdn.com/i/headshots/${leagueSlug}/players/full/${ath.id}.png`,
                     }));
                 }
+
+                console.info(`[SportsAPIService] Roster loaded for team ${teamId}: ${roster.length} athletes`);
               } catch {}
 
               // Build coaches
