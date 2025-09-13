@@ -3,9 +3,12 @@ import { HeroSection } from "@/components/HeroSection";
 import { CategoryNavigation } from "@/components/CategoryNavigation";
 import { BriefingCard } from "@/components/BriefingCard";
 import { LiveSportsData } from "@/components/LiveSportsData";
+import { useSportsData } from "@/components/SportsDataProvider";
 
 const Index = () => {
   console.log("Index page component loaded");
+  const { fetchTeamData } = useSportsData(); // Move hook to component level
+  
   const [currentBriefing, setCurrentBriefing] = useState<{
     sport: string;
     team?: string;
@@ -31,18 +34,26 @@ const Index = () => {
     }, 100);
   };
 
-  const handleTeamClick = (teamName: string, teamInfo: any) => {
+  const handleTeamClick = async (teamName: string, teamInfo: any) => {
     console.log("Team clicked:", teamName, teamInfo);
-    // Create mock results for the clicked team
-    const mockResults = {
+    
+    // Fetch detailed team data from ESPN API
+    const detailedTeamData = await fetchTeamData(teamName, teamInfo.sport || 'football');
+    
+    // Create enhanced results with actual ESPN data
+    const enhancedResults = {
       teamName: teamInfo.fullName,
       location: teamInfo.location,
       sport: teamInfo.sport,
       league: teamInfo.league,
-      clickedFromLiveData: true
+      clickedFromLiveData: true,
+      espnData: detailedTeamData
     };
     
-    handleSearchResults(mockResults, teamName, teamInfo);
+    handleSearchResults(enhancedResults, teamName, {
+      ...teamInfo,
+      espnApiData: detailedTeamData?.[0] // Pass the first detailed team result
+    });
   };
 
   return (

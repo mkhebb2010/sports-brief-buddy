@@ -77,14 +77,30 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
     }
   };
 
-  // Extract actual ESPN API data if available
-  const espnTeam = apiResults?.[0]?.team;
+  // Extract actual ESPN API data from teamInfo (passed from LiveSportsData)
+  const espnTeam = teamInfo?.espnApiData || teamInfo || apiResults?.[0]?.team;
   
-  const teamName = espnTeam?.displayName || teamInfo?.fullName || team || athlete || sport;
-  const teamLeague = teamInfo?.league || sport.toUpperCase();
+  const teamName = espnTeam?.fullName || espnTeam?.displayName || team || athlete || sport;
+  const teamLeague = espnTeam?.league || sport.toUpperCase();
   
-  // Get team-specific enhanced data
-  const teamSpecific = getTeamSpecificData(teamName);
+  // Map ESPN team names to internal team database
+  const mapEspnTeamToInternal = (espnTeamName: string): string => {
+    const mappings: Record<string, string> = {
+      'Dallas Cowboys': 'cowboys',
+      'Dallas Mavericks': 'mavericks', 
+      'Chicago Bulls': 'bulls',
+      'Los Angeles Lakers': 'lakers',
+      'Boston Celtics': 'celtics',
+      'Kansas City Chiefs': 'chiefs',
+      'New England Patriots': 'patriots',
+      'Green Bay Packers': 'packers'
+    };
+    return mappings[espnTeamName] || espnTeamName.toLowerCase().replace(/\s+/g, '');
+  };
+  
+  // Get team-specific enhanced data using mapped team name
+  const internalTeamId = mapEspnTeamToInternal(teamName);
+  const teamSpecific = getTeamSpecificData(internalTeamId);
 
   // Helper function to get appropriate sport logo
   const getTeamLogo = (teamId?: string, sport?: string) => {
@@ -119,7 +135,11 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
   
   // Generate enhanced briefing data using ESPN API and AI-crafted content
   const enhancedBriefing = teamSpecific ? 
-    BriefingDataService.generateEnhancedBriefing(teamSpecific, espnTeam) : null;
+    BriefingDataService.generateEnhancedBriefing(teamSpecific, {
+      team: espnTeam,
+      sport: teamInfo?.sport || sport,
+      league: teamLeague
+    }) : null;
 
   const briefingData = {
     title: teamName,

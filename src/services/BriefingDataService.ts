@@ -34,11 +34,15 @@ export class BriefingDataService {
     const team = teamData.teamId;
     const record = teamData.currentRecord;
     
-    // Performance-based questions
+    // Use real ESPN team data if available
+    const teamName = espnData?.team?.displayName || teamData.teamId.charAt(0).toUpperCase() + teamData.teamId.slice(1);
+    const realRecord = espnData?.team?.record?.items?.[0]?.summary || `${record.wins}-${record.losses}`;
+    
+    // Performance-based questions with real data
     if (record.wins > record.losses) {
-      questions.push(`${teamData.teamId.charAt(0).toUpperCase() + teamData.teamId.slice(1)} are ${record.wins}-${record.losses}: sustainable or overperforming?`);
+      questions.push(`${teamName} are ${realRecord}: sustainable success or overperforming?`);
     } else {
-      questions.push(`At ${record.wins}-${record.losses}, what's the biggest issue holding ${teamData.teamId} back?`);
+      questions.push(`At ${realRecord}, what's the biggest issue holding ${teamName} back?`);
     }
     
     // Player-specific questions
@@ -47,11 +51,16 @@ export class BriefingDataService {
       questions.push(`${starPlayer.name}'s impact: franchise cornerstone or needs more help?`);
     }
     
-    // Division/playoff questions
-    questions.push(`How do you see ${teamData.teamId} finishing in their division this season?`);
-    
-    // Contract/management questions
-    questions.push(`What's the biggest front office decision ${teamData.teamId} needs to make?`);
+    // Division/playoff questions with ESPN context
+    if (espnData?.team?.record?.items?.[0]?.stats) {
+      const stats = espnData.team.record.items[0].stats;
+      const playoffSeed = stats.find((s: any) => s.name === 'playoffSeed');
+      if (playoffSeed) {
+        questions.push(`Currently ${playoffSeed.value} seed - realistic playoff expectations?`);
+      }
+    } else {
+      questions.push(`How do you see ${teamName} finishing in their division this season?`);
+    }
     
     return questions;
   }
@@ -59,27 +68,41 @@ export class BriefingDataService {
   // Generate conversation starters based on recent games and trends
   static generateConversationStarters(teamData: TeamSpecificData, espnData?: any): string[] {
     const starters: string[] = [];
-    const lastGame = teamData.currentRecord.lastGame;
-    const nextGame = teamData.currentRecord.nextGame;
+    const teamName = espnData?.team?.displayName || teamData.teamId.charAt(0).toUpperCase() + teamData.teamId.slice(1);
     
-    // Recent game analysis
-    if (lastGame.result === 'W') {
-      starters.push(`${teamData.teamId.charAt(0).toUpperCase() + teamData.teamId.slice(1)} beat ${lastGame.opponent}: sign of things to come or lucky break?`);
+    // Use real ESPN data for next event if available
+    const nextEvent = espnData?.team?.nextEvent?.[0];
+    const upcomingOpponent = nextEvent?.competitions?.[0]?.competitors?.find((c: any) => c.id !== espnData.team.id)?.team?.displayName;
+    
+    // Recent game analysis with real data
+    if (espnData?.team?.record?.items?.[0]?.stats) {
+      const stats = espnData.team.record.items[0].stats;
+      const streak = stats.find((s: any) => s.name === 'streak')?.value;
+      if (streak > 0) {
+        starters.push(`${teamName} on a ${streak}-game win streak: momentum building or due for regression?`);
+      } else if (streak < 0) {
+        starters.push(`${teamName} dropped ${Math.abs(streak)} straight: what's the biggest concern?`);
+      }
     } else {
-      starters.push(`Loss to ${lastGame.opponent}: what went wrong and how do they bounce back?`);
+      // Fallback to static data
+      const lastGame = teamData.currentRecord.lastGame;
+      if (lastGame.result === 'W') {
+        starters.push(`${teamName} beat ${lastGame.opponent}: sign of things to come or lucky break?`);
+      } else {
+        starters.push(`Loss to ${lastGame.opponent}: what went wrong and how do they bounce back?`);
+      }
     }
     
-    // Upcoming game preview
-    starters.push(`Next up vs ${nextGame.opponent}: key matchup to watch?`);
+    // Upcoming game preview with real ESPN data
+    if (upcomingOpponent) {
+      starters.push(`Next up vs ${upcomingOpponent}: key matchup to watch?`);
+    } else {
+      const nextGame = teamData.currentRecord.nextGame;
+      starters.push(`Next up vs ${nextGame.opponent}: key matchup to watch?`);
+    }
     
     // Seasonal outlook
-    starters.push(`${teamData.teamId.charAt(0).toUpperCase() + teamData.teamId.slice(1)}'s championship window: open or closing?`);
-    
-    // Player development
-    if (teamData.currentRoster.length > 1) {
-      const secondPlayer = teamData.currentRoster[1];
-      starters.push(`${secondPlayer.name}'s development: exceeding expectations or room for growth?`);
-    }
+    starters.push(`${teamName}'s championship window: open or closing?`);
     
     return starters;
   }
@@ -128,30 +151,41 @@ export class BriefingDataService {
   // Generate current performance bullets
   static generateCurrentPerformance(teamData: TeamSpecificData, espnData?: any): string[] {
     const performance: string[] = [];
-    const record = teamData.currentRecord;
+    const teamName = espnData?.team?.displayName || teamData.teamId.charAt(0).toUpperCase() + teamData.teamId.slice(1);
     
-    // Recent form
-    if (record.lastGame.result === 'W') {
-      performance.push(`• Coming off victory vs ${record.lastGame.opponent}`);
+    // Use real ESPN data if available
+    if (espnData?.team?.record?.items?.[0]?.stats) {
+      const stats = espnData.team.record.items[0].stats;
+      const record = espnData.team.record.items[0].summary;
+      const streak = stats.find((s: any) => s.name === 'streak')?.value;
+      const pointsFor = stats.find((s: any) => s.name === 'pointsFor')?.value;
+      const pointsAgainst = stats.find((s: any) => s.name === 'pointsAgainst')?.value;
+      
+      performance.push(`• Currently ${record} with ${streak > 0 ? `${streak}-game win streak` : streak < 0 ? `${Math.abs(streak)}-game losing streak` : 'even recent form'}`);
+      
+      if (pointsFor && pointsAgainst) {
+        performance.push(`• Averaging ${pointsFor} points for, ${pointsAgainst} against`);
+      }
+      
+      // Next event info
+      const nextEvent = espnData.team.nextEvent?.[0];
+      if (nextEvent) {
+        const opponent = nextEvent.competitions?.[0]?.competitors?.find((c: any) => c.id !== espnData.team.id)?.team?.displayName;
+        const isHome = nextEvent.competitions?.[0]?.competitors?.find((c: any) => c.id === espnData.team.id)?.homeAway === 'home';
+        if (opponent) {
+          performance.push(`• Next: ${isHome ? 'vs' : 'at'} ${opponent}`);
+        }
+      }
     } else {
-      performance.push(`• Looking to bounce back after loss to ${record.lastGame.opponent}`);
-    }
-    
-    // Key stats from last game
-    if (record.lastGame.highlights.length > 0) {
-      performance.push(`• Last game: ${record.lastGame.highlights[0]}`);
-    }
-    
-    // Next game preparation
-    performance.push(`• Preparing for ${record.nextGame.location === 'home' ? 'home' : 'road'} game vs ${record.nextGame.opponent}`);
-    
-    // Concerns and leverage
-    if (record.nextGame.concerns.length > 0) {
-      performance.push(`• Key concern: ${record.nextGame.concerns[0]}`);
-    }
-    
-    if (record.nextGame.leverage.length > 0) {
-      performance.push(`• Advantage: ${record.nextGame.leverage[0]}`);
+      // Fallback to static data
+      const record = teamData.currentRecord;
+      if (record.lastGame.result === 'W') {
+        performance.push(`• Coming off victory vs ${record.lastGame.opponent}`);
+      } else {
+        performance.push(`• Looking to bounce back after loss to ${record.lastGame.opponent}`);
+      }
+      
+      performance.push(`• Preparing for ${record.nextGame.location === 'home' ? 'home' : 'road'} game vs ${record.nextGame.opponent}`);
     }
     
     return performance.slice(0, 4);
