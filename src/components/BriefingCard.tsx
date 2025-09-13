@@ -204,24 +204,36 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
       }),
       
       // Enhanced player data with ESPN integration
-      keyPlayers: teamSpecific?.currentRoster?.map(player => ({
-        ...player,
-        highlights: enhancedBriefing ? 
-          BriefingDataService.generatePlayerHighlights(player, espnTeam) : 
-          player.highlights
-      })) || [
-        { 
-          name: "Active Roster", 
-          position: "Players", 
-          number: "00",
-          stats: "Season Stats",
-          highlights: ["Check ESPN for latest"],
-          careerUpdates: ["Season in progress"]
-        }
-      ],
+      keyPlayers: (espnTeam?.enhancedData?.roster?.length ?? 0) > 0
+        ? espnTeam.enhancedData.roster.map((player: any) => ({
+            name: player.name,
+            position: player.position,
+            number: player.number,
+            stats: player.stats || 'Active Player',
+            highlights: BriefingDataService.generatePlayerHighlights(player, espnTeam),
+            careerUpdates: player.careerUpdates || [],
+            espnId: player.espnId,
+            headshot: player.headshot,
+          }))
+        : teamSpecific?.currentRoster?.map(player => ({
+            ...player,
+            highlights: enhancedBriefing ?
+              BriefingDataService.generatePlayerHighlights(player, espnTeam) :
+              player.highlights
+          })) || [
+          { 
+            name: "Active Roster", 
+            position: "Players", 
+            number: "00",
+            stats: "Season Stats",
+            highlights: ["Check ESPN for latest"],
+            careerUpdates: ["Season in progress"]
+          }
+        ],
       injuries: [],
       espnLinks: espnTeam?.links || [],
-      divisionRivals: teamSpecific?.divisionRivals || []
+      divisionRivals: teamSpecific?.divisionRivals || [],
+      coaches: espnTeam?.enhancedData?.coaches || []
     },
     
     conversation: {
@@ -632,6 +644,24 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
                   <Button variant="outline" size="sm" className="w-full">
                     View Full Roster ({briefingData.current.keyPlayers.length - 3} more)
                   </Button>
+                )}
+
+                {(briefingData.current as any).coaches && (briefingData.current as any).coaches.length > 0 && (
+                  <div className="space-y-2">
+                    <h4 className="font-semibold text-sm">Coaching Staff</h4>
+                    <div className="space-y-2">
+                      {(briefingData.current as any).coaches
+                        .slice()
+                        .sort((a: any, b: any) => (b.isHeadCoach ? 1 : 0) - (a.isHeadCoach ? 1 : 0))
+                        .slice(0, 3)
+                        .map((coach: any, idx: number) => (
+                          <div key={idx} className="flex items-center justify-between p-2 bg-muted/30 rounded">
+                            <span className="text-sm font-medium">{coach.name}</span>
+                            <Badge variant="outline" className="text-xs">{coach.role}</Badge>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
                 )}
               </div>
             </div>

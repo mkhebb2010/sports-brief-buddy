@@ -63,57 +63,112 @@ export class SportsAPIService {
   // Enhanced search for specific team with detailed data
   static async searchTeam(teamName: string, sport: string) {
     try {
-      let endpoint = "";
-      switch (sport.toLowerCase()) {
-        case "football":
-        case "nfl":
-          endpoint = `${ESPN_BASE_URL}/football/nfl/teams`;
-          break;
-        case "basketball":
-        case "nba":
-          endpoint = `${ESPN_BASE_URL}/basketball/nba/teams`;
-          break;
-        case "baseball":
-        case "mlb":
-          endpoint = `${ESPN_BASE_URL}/baseball/mlb/teams`;
-          break;
-        case "hockey":
-        case "nhl":
-          endpoint = `${ESPN_BASE_URL}/hockey/nhl/teams`;
-          break;
-        default:
-          endpoint = `${ESPN_BASE_URL}/football/nfl/teams`;
-      }
-      
+      // Normalize sport/league slugs
+      const s = sport.toLowerCase();
+      const sportSlug = ['nfl', 'football'].includes(s)
+        ? 'football'
+        : ['nba', 'basketball'].includes(s)
+        ? 'basketball'
+        : ['mlb', 'baseball'].includes(s)
+        ? 'baseball'
+        : ['nhl', 'hockey'].includes(s)
+        ? 'hockey'
+        : 'football';
+      const leagueSlug = sportSlug === 'football'
+        ? 'nfl'
+        : sportSlug === 'basketball'
+        ? 'nba'
+        : sportSlug === 'baseball'
+        ? 'mlb'
+        : 'nhl';
+
+      const endpoint = `${ESPN_BASE_URL}/${sportSlug}/${leagueSlug}/teams`;
+
       const response = await fetch(endpoint);
       const data = await response.json();
-      
-      // Filter teams by name and enhance with additional data
+
       if (data.sports && data.sports[0] && data.sports[0].leagues) {
         const teams = data.sports[0].leagues[0].teams;
-        const foundTeams = teams.filter((team: any) => 
+        const foundTeams = teams.filter((team: any) =>
           team.team.displayName.toLowerCase().includes(teamName.toLowerCase()) ||
           team.team.name.toLowerCase().includes(teamName.toLowerCase()) ||
           team.team.location.toLowerCase().includes(teamName.toLowerCase())
         );
-        
-        // Enhance each team with additional ESPN data
+
         const enhancedTeams = await Promise.all(
           foundTeams.map(async (teamObj: any) => {
+            const teamId = teamObj.team.id;
             try {
-              // Get team record and recent games
-              const teamId = teamObj.team.id;
-              const recordResponse = await fetch(`${endpoint}/${teamId}`);
-              const recordData = await recordResponse.json();
-              
+              // Core ESPN endpoints for rich data
+              const teamDetailUrl = `${endpoint}/${teamId}`;
+              const rosterUrl = `https://sports.core.api.espn.com/v2/sports/${sportSlug}/leagues/${leagueSlug}/teams/${teamId}/athletes?limit=60`;
+              const coachesUrl = `https://sports.core.api.espn.com/v2/sports/${sportSlug}/leagues/${leagueSlug}/teams/${teamId}/coaches?limit=20`;
+
+              // Fetch in parallel
+              const [recordRes, rosterListRes, coachesListRes] = await Promise.all([
+                fetch(teamDetailUrl),
+                fetch(rosterUrl).catch(() => null),
+                fetch(coachesUrl).catch(() => null),
+              ]);
+
+              const recordData = await recordRes.json();
+
+              // Build roster (fetch top N athlete details for names/positions)
+              let roster: any[] = [];
+              try {
+                const rosterList = await rosterListRes?.json();
+                const athleteItems: any[] = rosterList?.items || [];
+                const detailFetches = athleteItems.slice(0, 15).map((item: any) =>
+                  fetch(item.$ref || item.href).then(r => r.json()).catch(() => null)
+                );
+                const athleteDetails = await Promise.all(detailFetches);
+                roster = athleteDetails
+                  .filter(Boolean)
+                  .map((ath: any) => ({
+                    id: ath.id,
+                    name: ath.fullName || ath.displayName,
+                    position: ath.position?.abbreviation || ath.position?.name || 'Player',
+                    number: ath.jersey || '',
+                    stats: ath.seasonSummary || 'Active Player',
+                    highlights: [
+                      `Current ${leagueSlug.toUpperCase()} ${ath.position?.name || 'player'}`,
+                      ath.experience?.displayValue ? `${ath.experience.displayValue} experience` : 'Rostered this season',
+                    ].filter(Boolean),
+                    careerUpdates: [],
+                    espnId: String(ath.id),
+                    headshot: ath.headshot?.href || `https://a.espncdn.com/i/headshots/${leagueSlug}/players/full/${ath.id}.png`,
+                  }));
+              } catch {}
+
+              // Build coaches
+              let coaches: any[] = [];
+              try {
+                const coachesList = await coachesListRes?.json();
+                const coachItems: any[] = coachesList?.items || [];
+                const coachDetailsFetches = coachItems.slice(0, 6).map((item: any) =>
+                  fetch(item.$ref || item.href).then(r => r.json()).catch(() => null)
+                );
+                const coachDetails = await Promise.all(coachDetailsFetches);
+                coaches = coachDetails
+                  .filter(Boolean)
+                  .map((c: any) => ({
+                    id: c.id,
+                    name: c.fullName || c.displayName,
+                    role: c.type?.text || c.job?.title || c.type?.name || 'Coach',
+                    isHeadCoach: /head/i.test((c.type?.text || c.job?.title || '').toString()),
+                  }));
+              } catch {}
+
               return {
                 ...teamObj,
                 enhancedData: {
                   record: recordData.team?.record,
                   nextEvent: recordData.team?.nextEvent,
                   standingSummary: recordData.team?.standingSummary,
-                  leaders: recordData.team?.leaders
-                }
+                  leaders: recordData.team?.leaders,
+                  roster,
+                  coaches,
+                },
               };
             } catch (error) {
               console.log(`Could not enhance data for team ${teamObj.team.displayName}`);
@@ -121,10 +176,10 @@ export class SportsAPIService {
             }
           })
         );
-        
+
         return enhancedTeams;
       }
-      
+
       return [];
     } catch (error) {
       console.error("Error searching team:", error);
