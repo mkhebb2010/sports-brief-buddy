@@ -101,30 +101,30 @@ export class SportsAPIService {
             try {
               // Core ESPN endpoints for rich data
               const teamDetailUrl = `${endpoint}/${teamId}`;
-              const rosterUrl = `https://sports.core.api.espn.com/v2/sports/${sportSlug}/leagues/${leagueSlug}/teams/${teamId}/athletes?limit=60`;
+              // Prefer the public "common v3" roster endpoint which returns current-season athletes
+              const commonRosterUrl = `https://site.api.espn.com/apis/common/v3/sports/${sportSlug}/${leagueSlug}/teams/${teamId}/roster`;
               const coachesUrl = `https://sports.core.api.espn.com/v2/sports/${sportSlug}/leagues/${leagueSlug}/teams/${teamId}/coaches?limit=20`;
 
               // Fetch in parallel
               const [recordRes, rosterListRes, coachesListRes] = await Promise.all([
                 fetch(teamDetailUrl),
-                fetch(rosterUrl).catch(() => null),
+                fetch(commonRosterUrl).catch(() => null),
                 fetch(coachesUrl).catch(() => null),
               ]);
 
               const recordData = await recordRes.json();
 
-              // Build roster (fetch top N athlete details for names/positions)
+              // Build roster (prefer direct data from common v3; fallback to $ref lookups)
               let roster: any[] = [];
               try {
                 const rosterList = await rosterListRes?.json();
-                const athleteItems: any[] = rosterList?.items || [];
-                const detailFetches = athleteItems.slice(0, 15).map((item: any) =>
-                  fetch(item.$ref || item.href).then(r => r.json()).catch(() => null)
-                );
-                const athleteDetails = await Promise.all(detailFetches);
-                roster = athleteDetails
-                  .filter(Boolean)
-                  .map((ath: any) => ({
+                const rawAthletes: any[] = Array.isArray(rosterList?.athletes)
+                  ? rosterList.athletes
+                  : (rosterList?.items || []);
+
+                if (rawAthletes.length > 0 && (rawAthletes[0]?.fullName || rawAthletes[0]?.displayName)) {
+                  // Data already includes athlete objects – map directly
+                  roster = rawAthletes.slice(0, 20).map((ath: any) => ({
                     id: ath.id,
                     name: ath.fullName || ath.displayName,
                     position: ath.position?.abbreviation || ath.position?.name || 'Player',
@@ -138,6 +138,30 @@ export class SportsAPIService {
                     espnId: String(ath.id),
                     headshot: ath.headshot?.href || `https://a.espncdn.com/i/headshots/${leagueSlug}/players/full/${ath.id}.png`,
                   }));
+                } else {
+                  // Fallback: fetch athlete details from provided refs
+                  const athleteItems: any[] = rawAthletes;
+                  const detailFetches = athleteItems.slice(0, 20).map((item: any) =>
+                    fetch(item.$ref || item.href).then(r => r.json()).catch(() => null)
+                  );
+                  const athleteDetails = await Promise.all(detailFetches);
+                  roster = athleteDetails
+                    .filter(Boolean)
+                    .map((ath: any) => ({
+                      id: ath.id,
+                      name: ath.fullName || ath.displayName,
+                      position: ath.position?.abbreviation || ath.position?.name || 'Player',
+                      number: ath.jersey || '',
+                      stats: ath.seasonSummary || 'Active Player',
+                      highlights: [
+                        `Current ${leagueSlug.toUpperCase()} ${ath.position?.name || 'player'}`,
+                        ath.experience?.displayValue ? `${ath.experience.displayValue} experience` : 'Rostered this season',
+                      ].filter(Boolean),
+                      careerUpdates: [],
+                      espnId: String(ath.id),
+                      headshot: ath.headshot?.href || `https://a.espncdn.com/i/headshots/${leagueSlug}/players/full/${ath.id}.png`,
+                    }));
+                }
               } catch {}
 
               // Build coaches
