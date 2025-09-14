@@ -204,32 +204,43 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
       }),
       
       // Enhanced player data with ESPN integration
-      keyPlayers: (espnTeam?.enhancedData?.roster?.length ?? 0) > 0
-        ? espnTeam.enhancedData.roster.map((player: any) => ({
-            name: player.name,
-            position: player.position,
-            number: player.number,
-            stats: player.stats || 'Active Player',
-            highlights: BriefingDataService.generatePlayerHighlights(player, espnTeam),
-            careerUpdates: player.careerUpdates || [],
-            espnId: player.espnId,
-            headshot: player.headshot,
-          }))
-        : teamSpecific?.currentRoster?.map(player => ({
-            ...player,
-            highlights: enhancedBriefing ?
-              BriefingDataService.generatePlayerHighlights(player, espnTeam) :
-              player.highlights
-          })) || [
-          { 
-            name: "Active Roster", 
-            position: "Players", 
-            number: "00",
-            stats: "Season Stats",
-            highlights: ["Check ESPN for latest"],
-            careerUpdates: ["Season in progress"]
-          }
-        ],
+      keyPlayers: espnTeam?.enhancedData
+        ? ((espnTeam.enhancedData.roster?.length ?? 0) > 0
+            ? espnTeam.enhancedData.roster.map((player: any) => ({
+                name: player.name,
+                position: player.position,
+                number: player.number,
+                stats: player.stats || 'Active Player',
+                highlights: BriefingDataService.generatePlayerHighlights(player, espnTeam),
+                careerUpdates: player.careerUpdates || [],
+                espnId: player.espnId,
+                headshot: player.headshot,
+              }))
+            : [
+                {
+                  name: "Roster unavailable",
+                  position: "—",
+                  number: "",
+                  stats: "Check ESPN roster",
+                  highlights: ["Live roster temporarily unavailable"],
+                  careerUpdates: []
+                }
+              ])
+        : (teamSpecific?.currentRoster?.map(player => ({
+              ...player,
+              highlights: enhancedBriefing
+                ? BriefingDataService.generatePlayerHighlights(player, espnTeam)
+                : player.highlights
+            })) || [
+              { 
+                name: "Active Roster", 
+                position: "Players", 
+                number: "00",
+                stats: "Season Stats",
+                highlights: ["Check ESPN for latest"],
+                careerUpdates: ["Season in progress"]
+              }
+            ]),
       injuries: [],
       espnLinks: espnTeam?.links || [],
       divisionRivals: teamSpecific?.divisionRivals || [],

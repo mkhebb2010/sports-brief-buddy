@@ -100,7 +100,7 @@ export class SportsAPIService {
             const teamId = teamObj.team.id;
             try {
               // Core ESPN endpoints for rich data
-              const teamDetailUrl = `${endpoint}/${teamId}`;
+              const teamDetailUrl = `${endpoint}/${teamId}?enable=roster,record,leaders,coaches`;
               // Prefer the public "common v3" roster endpoint which returns current-season athletes
               const commonRosterUrl = `https://site.api.espn.com/apis/common/v3/sports/${sportSlug}/${leagueSlug}/teams/${teamId}/roster`;
               const coachesUrl = `https://sports.core.api.espn.com/v2/sports/${sportSlug}/leagues/${leagueSlug}/teams/${teamId}/coaches?limit=20`;
@@ -171,6 +171,35 @@ export class SportsAPIService {
                       espnId: String(ath.id),
                       headshot: ath.headshot?.href || `https://a.espncdn.com/i/headshots/${leagueSlug}/players/full/${ath.id}.png`,
                     }));
+                }
+
+                // If roster is still empty, attempt to extract from team detail (enable=roster)
+                if (!roster.length && recordData) {
+                  try {
+                    const t = recordData?.team || recordData;
+                    const detailCandidates: any[] = [];
+                    if (Array.isArray(t?.athletes)) detailCandidates.push(...t.athletes);
+                    if (Array.isArray(t?.roster?.entries)) detailCandidates.push(...t.roster.entries.map((e: any) => e.player || e.athlete || e));
+                    if (Array.isArray(t?.roster?.athletes)) detailCandidates.push(...t.roster.athletes);
+                    if (Array.isArray(recordData?.athletes)) detailCandidates.push(...recordData.athletes);
+
+                    if (detailCandidates.length) {
+                      roster = detailCandidates.slice(0, 25).map((ath: any) => ({
+                        id: ath.id,
+                        name: ath.fullName || ath.displayName || ath.name,
+                        position: ath.position?.abbreviation || ath.position?.name || ath.position || ath.primaryPosition || 'Player',
+                        number: ath.jersey || ath.uniform || '',
+                        stats: ath.seasonSummary || 'Active Player',
+                        highlights: [
+                          `Current ${leagueSlug.toUpperCase()} ${ath.position?.name || ath.position?.abbreviation || 'player'}`,
+                          ath.experience?.displayValue ? `${ath.experience.displayValue} experience` : 'Rostered this season',
+                        ].filter(Boolean),
+                        careerUpdates: [],
+                        espnId: String(ath.id || ''),
+                        headshot: ath.headshot?.href || ath.image?.href || `https://a.espncdn.com/i/headshots/${leagueSlug}/players/full/${ath.id}.png`,
+                      }));
+                    }
+                  } catch {}
                 }
 
                 console.info(`[SportsAPIService] Roster loaded for team ${teamId}: ${roster.length} athletes`);
