@@ -77,12 +77,15 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
     }
   };
 
-  // Extract actual ESPN API data from teamInfo (passed from LiveSportsData)
-  const espnTeam = teamInfo?.espnApiData || teamInfo || apiResults?.[0]?.team;
+  // Extract actual ESPN API data from teamInfo (passed from LiveSportsData) or apiResults (from searches)
+  const espnTeam = teamInfo?.espnApiData || apiResults?.[0] || apiResults?.[0]?.team || teamInfo;
   
-  const teamName = espnTeam?.fullName || espnTeam?.displayName || team || athlete || sport;
-  const teamLeague = espnTeam?.league || sport.toUpperCase();
+  // ESPN team objects often nest details under `team`; normalize it
+  const teamCore = espnTeam?.team || espnTeam;
   
+  const teamName = teamCore?.displayName || teamCore?.fullName || team || athlete || sport;
+  const teamLeague = (teamInfo?.league as string) || (teamInfo?.sport ? String(teamInfo.sport).toUpperCase() : sport.toUpperCase());
+
   // Map ESPN team names to internal team database
   const mapEspnTeamToInternal = (espnTeamName: string): string => {
     const mappings: Record<string, string> = {
@@ -145,7 +148,7 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
     title: teamName,
     subtitle: `${teamLeague} • Professional`,
     logo: getTeamLogo(teamSpecific?.teamId, teamInfo?.sport || sport), 
-    colors: espnTeam ? [`#${espnTeam.color}`, `#${espnTeam.alternateColor}`] : (teamInfo?.colors || ["#1D4ED8", "#FF6B35"]),
+    colors: teamCore ? [`#${teamCore.color}`, `#${teamCore.alternateColor}`] : (teamInfo?.colors || ["#1D4ED8", "#FF6B35"]),
     
     basics: {
       sport: teamInfo?.sport || sport,
@@ -153,8 +156,8 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
       founded: teamInfo?.sport === "hockey" ? "1926" : "1966", 
       stadium: `${espnTeam?.location || teamInfo?.city || "Home"} ${teamInfo?.sport === "hockey" ? "Arena" : "Stadium"}`,
       keyRules: getSportRules(teamInfo?.sport || sport),
-      abbreviation: espnTeam?.abbreviation,
-      location: espnTeam?.location || teamInfo?.city,
+      abbreviation: teamCore?.abbreviation,
+      location: teamCore?.location || teamInfo?.city,
       commissioner: teamSpecific?.commissioner || (sport === 'football' ? 'Roger Goodell' : sport === 'basketball' ? 'Adam Silver' : 'League Commissioner'),
       owner: teamSpecific?.owner || 'Team Owner',
       historicalFacts: teamSpecific?.historicalFacts || {
@@ -242,7 +245,7 @@ export function BriefingCard({ sport, team, athlete, teamInfo, apiResults }: Bri
               }
             ]),
       injuries: [],
-      espnLinks: espnTeam?.links || [],
+      espnLinks: teamCore?.links || [],
       divisionRivals: teamSpecific?.divisionRivals || [],
       coaches: espnTeam?.enhancedData?.coaches || []
     },
